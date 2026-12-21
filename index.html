@@ -1,399 +1,2269 @@
-<!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#090d14" />
-  <title>LedgerOne v2.2.0 — Global Executive Ledger</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a1418" />
+  <title>DutyFlow Pro</title>
   <style>
     :root {
-      --bg: #070a10;
-      --panel: rgba(16, 22, 34, 0.78);
-      --panel-2: rgba(23, 32, 48, 0.9);
-      --border: rgba(148, 163, 184, 0.18);
-      --text: #eef2f7;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #22c55e;
-      --danger: #ef4444;
-      --radius: 16px;
+      --bg-obsidian: #0a1418;
+      --bg-surface: rgba(15, 30, 36, 0.84);
+      --bg-input: rgba(7, 15, 19, 0.94);
+      --border-glass: rgba(148, 163, 184, 0.16);
+      --border-cyan: rgba(0, 229, 255, 0.38);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --cyan: #00e5ff;
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --emerald-border: rgba(16, 185, 129, 0.42);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.15);
+      --rose-border: rgba(244, 63, 94, 0.40);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --amber-border: rgba(245, 158, 11, 0.40);
+      --radius-xl: 20px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.05);
     }
-    * { box-sizing: border-box; }
-    body {
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at 15% 10%, #111b2e, var(--bg) 55%);
-      color: var(--text);
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.4;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 14% 6%, rgba(0, 229, 255, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 86% 20%, rgba(16, 185, 129, 0.11) 0%, transparent 38%);
+      background-attachment: fixed;
+    }
+
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; padding: 0; }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
       min-height: 100vh;
+      margin: 0 auto;
+      position: relative;
+      display: flex;
+      flex-direction: column;
     }
-    .wrap { max-width: 1060px; margin: 0 auto; padding: 20px; }
-    .glass {
-      background: var(--panel);
+
+    .glass-card {
+      background: var(--bg-surface);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+    }
+    .glass-card-cyan { border-color: var(--border-cyan); }
+    .glass-card-emerald { border-color: var(--emerald-border); }
+
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-label-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .field-label { font-size: 12px; font-weight: 600; color: #cbd5e1; }
+
+    .voice-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(0, 229, 255, 0.15);
+      border: 1px solid rgba(0, 229, 255, 0.48);
+      color: var(--cyan);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 12px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .voice-btn:active, .voice-btn.speaking {
+      transform: scale(0.92);
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.8);
+      background: rgba(0, 229, 255, 0.28);
+    }
+
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input-unit { position: absolute; right: 12px; font-size: 11px; font-weight: 700; color: var(--cyan); pointer-events: none; }
+    .df-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-size: 15px;
+      padding: 11px 12px;
+      outline: none;
+    }
+    .df-input.has-unit { padding-right: 72px; }
+    .df-input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.18); }
+    .df-input option { background: #0f1e24; color: #f8fafc; }
+
+    .btn-primary {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #22e3ff 0%, #06b6d4 100%);
+      color: #04151c;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .btn-soft {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border-glass);
+      background: rgba(15, 30, 36, 0.92);
+      color: #e2e8f0;
+    }
+    .btn-emerald { background: var(--emerald-soft); border-color: var(--emerald-border); color: #6ee7b7; }
+    .btn-rose { background: var(--rose-soft); border-color: var(--rose-border); color: #fda4af; }
+    .btn-amber { background: var(--amber-soft); border-color: var(--amber-border); color: #fcd34d; }
+    .btn-cyan-soft { background: rgba(0, 229, 255, 0.12); border-color: rgba(0, 229, 255, 0.40); color: #67e8f9; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .row-center { display: flex; align-items: center; gap: 8px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 10px; }
+    .stack-md { display: flex; flex-direction: column; gap: 14px; }
+    .text-xs { font-size: 11px; }
+    .text-sm { font-size: 13px; }
+    .text-muted { color: var(--text-secondary); }
+    .text-cyan { color: var(--cyan); }
+    .text-emerald { color: #34d399; }
+    .text-rose { color: #fb7185; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rtl { direction: rtl; }
+
+    /* Centered 1.8s Splash Screen */
+    #screen-loading {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background-color: #0a1418;
+      padding: 24px;
+      transition: opacity 0.35s ease;
+    }
+    #screen-loading.fade-out { opacity: 0; pointer-events: none; }
+    #screen-loading.hidden-overlay { display: none !important; }
+    .splash-logo-wrap { position: relative; margin-bottom: 18px; display: flex; align-items: center; justify-content: center; }
+    .splash-glow { position: absolute; width: 120px; height: 120px; border-radius: 50%; background: rgba(0, 229, 255, 0.28); filter: blur(32px); }
+    .progress-track { width: 240px; height: 8px; border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.10); overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; border-radius: var(--radius-pill); background: linear-gradient(90deg, #00e5ff, #06b6d4, #10b981); }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .tab-panel { display: none; padding: 0 14px; }
+    .tab-panel.active { display: block; }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(10, 20, 24, 0.92);
       backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
     }
-    .topbar {
-      display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
-      justify-content: space-between; padding: 16px 18px; margin-bottom: 16px;
+    .back-btn-header {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(0, 229, 255, 0.15);
+      border: 1px solid rgba(0, 229, 255, 0.48);
+      color: #67e8f9;
+      font-size: 16px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .logo {
-      width: 40px; height: 40px; border-radius: 12px;
-      display: grid; place-items: center; font-weight: 800;
-      background: linear-gradient(135deg, #0ea5e9, #1d4ed8);
+    .fx-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(0, 229, 255, 0.10);
+      border: 1px solid rgba(0, 229, 255, 0.34);
+      color: #67e8f9;
+      white-space: nowrap;
     }
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    select, input, button, textarea {
-      background: var(--panel-2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 9px 12px; font-size: 14px;
+    .month-bar { padding: 12px 14px 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .month-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(15, 30, 36, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #e2e8f0;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    button { cursor: pointer; font-weight: 600; }
-    button.primary { background: #0284c7; border-color: #38bdf8; }
-    button.danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: #fecaca; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .card { padding: 16px; }
-    .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
-    .val { font-size: 24px; font-weight: 700; margin-top: 6px; }
-    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; padding: 16px; margin-bottom: 16px; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { color: var(--muted); font-size: 12px; }
-    .table-wrap { overflow-x: auto; padding: 8px 12px 16px; }
-    .lock-screen {
-      position: fixed; inset: 0; background: rgba(7, 10, 16, 0.96);
-      display: grid; place-items: center; padding: 20px; z-index: 50;
+
+    .segmented-2, .segmented-3 {
+      display: grid;
+      background: rgba(7, 15, 19, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.20);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
     }
-    .lock-box { width: 100%; max-width: 380px; padding: 24px; text-align: center; }
-    .row-actions { display: flex; gap: 6px; }
-    .pill { font-size: 12px; color: var(--muted); padding: 4px 8px; border: 1px solid var(--border); border-radius: 999px; }
-    .notice { font-size: 12px; color: var(--muted); margin-top: 8px; }
+    .segmented-2 { grid-template-columns: repeat(2, 1fr); }
+    .segmented-3 { grid-template-columns: repeat(3, 1fr); }
+    .seg-btn { padding: 9px 6px; border-radius: 9px; font-size: 12px; font-weight: 700; color: #94a3b8; }
+    .seg-btn.active { background: var(--cyan); color: #04151c; }
+
+    .kpi-card { padding: 13px; border-radius: 18px; display: flex; flex-direction: column; gap: 4px; }
+    .kpi-value { font-size: 19px; font-weight: 800; color: #fff; margin-top: 2px; }
+    .kpi-home { font-size: 11px; font-weight: 600; }
+    .kpi-sub { font-size: 10px; color: #94a3b8; }
+
+    .savings-glow-card {
+      background: linear-gradient(155deg, rgba(16, 185, 129, 0.18), rgba(10, 26, 24, 0.92));
+      border-color: rgba(52, 211, 153, 0.65);
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.22), inset 0 1px 0 rgba(167, 243, 208, 0.25);
+    }
+
+    .stepper-row { display: flex; align-items: center; gap: 6px; }
+    .stepper-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: rgba(0, 229, 255, 0.12);
+      border: 1px solid rgba(0, 229, 255, 0.36);
+      color: #67e8f9;
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .cal-cell {
+      aspect-ratio: 1 / 1.05;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      background: rgba(7, 15, 19, 0.85);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+    .cal-cell.is-selected { border-color: var(--cyan); box-shadow: 0 0 10px rgba(0, 229, 255, 0.45); }
+    .cal-cell.status-worked { background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.48); color: #6ee7b7; }
+    .cal-cell.status-off { background: rgba(100, 116, 139, 0.24); border-color: rgba(148, 163, 184, 0.40); }
+    .cal-cell.status-leave { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.48); color: #fcd34d; }
+    .cal-cell.status-unpaid { background: rgba(244, 63, 94, 0.16); border-color: rgba(244, 63, 94, 0.44); color: #fda4af; }
+    .cal-cell .cal-sub { font-size: 9px; }
+
+    .pill-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .cat-pill {
+      padding: 7px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 30, 36, 0.85);
+      color: #cbd5e1;
+    }
+    .cat-pill.active { border-color: var(--cyan); background: rgba(0, 229, 255, 0.16); color: #67e8f9; }
+
+    .list-item {
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: rgba(7, 15, 19, 0.84);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: var(--radius-pill); font-size: 10px; font-weight: 700; }
+
+    /* Elevated Center Profile Tab */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(10, 20, 24, 0.96);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      z-index: 60;
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: end;
+    }
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 600;
+      color: #64748b;
+      padding: 4px 2px;
+    }
+    .nav-btn.active { color: var(--cyan); }
+    .nav-profile-btn { display: flex; flex-direction: column; align-items: center; margin-top: -28px; }
+    .nav-profile-ring {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #13313d, #0a181e);
+      border: 2px solid var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cyan);
+      overflow: hidden;
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.35);
+    }
+    .nav-profile-label { font-size: 10px; font-weight: 700; margin-top: 4px; color: #cbd5e1; }
+    .nav-profile-btn.active .nav-profile-label { color: var(--cyan); }
+    .avatar-lg {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      border: 2px solid var(--cyan);
+      background: #0f1e24;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: var(--cyan);
+    }
+    .avatar-lg img, .nav-profile-ring img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Toast & Voice Feedback Banner */
+    #toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-140%);
+      z-index: 10000;
+      width: min(92vw, 410px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.24s ease, opacity 0.24s ease;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    #toast-inner {
+      padding: 12px 14px;
+      border-radius: 14px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      background: rgba(15, 30, 36, 0.97);
+      border: 1px solid var(--border-cyan);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: rgba(5, 10, 12, 0.86);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { width: 100%; max-width: 450px; padding: 18px; max-height: 92vh; overflow-y: auto; }
+    .cred-box {
+      background: rgba(0, 229, 255, 0.08);
+      border: 1px dashed rgba(0, 229, 255, 0.52);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    /* Rialto Reference Timesheet Styling */
+    .ts-print-header { background: #fff; color: #0f172a; padding: 10px 12px 6px; border: 1px solid #1e293b; border-bottom: none; }
+    .ts-meta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-size: 11px; font-weight: 700; margin-top: 6px; }
+    .ts-table-wrap { overflow-x: auto; border: 1px solid #1e293b; background: #fff; color: #0f172a; }
+    .ts-table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+    .ts-table th, .ts-table td { border: 1px solid #334155; padding: 4px 5px; text-align: center; white-space: nowrap; }
+    .ts-table th { background: #e2e8f0; color: #0f172a; font-weight: 800; }
+    .ts-sign-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 8px;
+      background: #fff;
+      color: #0f172a;
+      padding: 8px 10px;
+      border: 1px solid #1e293b;
+    }
+    .ts-app-badge { text-align: center; font-size: 10px; color: #94a3b8; margin-top: 4px; }
+    .spacer-bottom { height: 96px; }
+
     @media print {
-      body { background: #fff; color: #000; }
-      .no-print, .lock-screen { display: none !important; }
-      .glass { background: #fff; border: 1px solid #ccc; backdrop-filter: none; }
-      th, td { border-bottom: 1px solid #ccc; color: #000; }
+      body { background: #fff !important; color: #000 !important; }
+      #app-root, #screen-loading, #toast, .bottom-nav, #modal-confirm, #modal-creds, #modal-ocr, .no-print, .ts-app-badge { display: none !important; }
+      #modal-timesheet { position: static !important; display: block !important; background: #fff !important; padding: 0 !important; }
+      #modal-timesheet .modal-box { max-width: 100% !important; max-height: none !important; box-shadow: none !important; border: none !important; background: #fff !important; color: #000 !important; padding: 0 !important; }
+      .ts-print-header, .ts-table-wrap, .ts-sign-footer { border-color: #000 !important; color: #000 !important; }
+      .ts-table th, .ts-table td { border: 1px solid #000 !important; color: #000 !important; }
     }
   </style>
 </head>
 <body>
-  <div id="lockScreen" class="lock-screen">
-    <div class="glass lock-box">
-      <h2 style="margin:0 0 8px;">LedgerOne</h2>
-      <p id="lockHint" class="notice" style="margin:0 0 14px;">Enter PIN to unlock vault (Default: 1234)</p>
-      <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" style="width:100%; margin-bottom:10px;" />
-      <button id="unlockBtn" class="primary" style="width:100%; margin-bottom:10px;">Unlock</button>
-      <details class="notice" style="text-align:left;">
-        <summary>Recovery Key & PIN Reset</summary>
-        <p id="recoveryDisplay" class="notice" style="word-break:break-all;"></p>
-        <input id="recoveryInput" placeholder="Paste recovery key" style="width:100%; margin-bottom:6px;" />
-        <input id="newPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="New PIN" style="width:100%; margin-bottom:6px;" />
-        <button id="resetPinBtn" style="width:100%;">Reset PIN</button>
-      </details>
+  <div id="toast"><div id="toast-inner">Ready</div></div>
+
+  <!-- 1.8s Centered Splash Screen -->
+  <section id="screen-loading" aria-label="Loading DutyFlow Pro">
+    <div class="splash-logo-wrap">
+      <div class="splash-glow"></div>
+      <svg width="82" height="82" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <path d="M32 6L54 19L32 32L10 19L32 6Z" fill="url(#dfGrad)" />
+        <path d="M10 30L32 43L54 30" stroke="#00e5ff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M10 41L32 54L54 41" stroke="#06b6d4" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+        <defs>
+          <linearGradient id="dfGrad" x1="10" y1="6" x2="54" y2="32" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#67e8f9" />
+            <stop offset="1" stop-color="#06b6d4" />
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+    <h1 style="margin:0 0 6px;font-size:28px;font-weight:800;color:#fff;">DutyFlow Pro</h1>
+    <p style="margin:0 0 24px;font-size:12px;color:#94a3b8;">Global Shift, Payroll &amp; Remittance Tracker</p>
+    <div class="progress-track"><div id="loading-bar-fill" class="progress-fill"></div></div>
+    <p id="loading-pct" style="margin:12px 0 0;font-size:12px;font-weight:700;letter-spacing:0.1em;color:#67e8f9;">0%</p>
+  </section>
+
+  <div id="app-root" class="app-shell">
+    <!-- Privacy-First Sign-Up & Recovery -->
+    <section id="screen-signup" class="screen" style="padding:18px 14px 36px;">
+      <div class="row-between" style="margin-bottom:12px;">
+        <button id="btn-signup-back" type="button" class="back-btn-header" style="visibility:hidden;" aria-label="Back">←</button>
+        <div class="row-center">
+          <h1 style="margin:0;font-size:21px;font-weight:800;">DutyFlow Pro</h1>
+        </div>
+        <button type="button" class="voice-btn" data-voice-key="welcome" title="Voice Guide">🔊</button>
+      </div>
+      <p class="text-xs text-muted" style="text-align:center;margin:0 0 12px;" data-i18n="privacySubtitle">No phone or email required • 100% Offline Private</p>
+
+      <div class="segmented-2" style="margin-bottom:14px;">
+        <button type="button" id="btn-auth-create" class="seg-btn active" data-i18n="createAccount">Create New Account</button>
+        <button type="button" id="btn-auth-recover" class="seg-btn" data-i18n="recoverAccount">Recover Account</button>
+      </div>
+
+      <form id="signup-form" novalidate class="glass-card glass-card-cyan stack-sm" style="padding:16px;">
+        <div class="grid-2">
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="su-country" class="field-label" data-i18n="country">Country</label>
+              <button type="button" class="voice-btn" data-voice-key="country" aria-label="Listen">🔊</button>
+            </div>
+            <select id="su-country" class="df-input"></select>
+          </div>
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="su-lang" class="field-label" data-i18n="language">UI Language</label>
+              <button type="button" class="voice-btn" data-voice-key="language" aria-label="Listen">🔊</button>
+            </div>
+            <select id="su-lang" class="df-input">
+              <option value="en">English</option>
+              <option value="bn">বাংলা</option>
+              <option value="ar">العربية</option>
+              <option value="hi">हिन्दी</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="su-name" class="field-label" data-i18n="fullName">Full Name</label>
+            <button type="button" class="voice-btn" data-voice-key="fullName" aria-label="Listen">🔊</button>
+          </div>
+          <input id="su-name" type="text" placeholder="Your full name" class="df-input" />
+        </div>
+
+        <div class="grid-2">
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="su-work-currency" class="field-label" data-i18n="workCurrency">Work Currency</label>
+              <button type="button" class="voice-btn" data-voice-key="workCurrency" aria-label="Listen">🔊</button>
+            </div>
+            <select id="su-work-currency" class="df-input"></select>
+          </div>
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="su-home-currency" class="field-label" data-i18n="homeCurrency">Home Currency</label>
+              <button type="button" class="voice-btn" data-voice-key="homeCurrency" aria-label="Listen">🔊</button>
+            </div>
+            <select id="su-home-currency" class="df-input"></select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="su-fx-rate" class="field-label" data-i18n="exchangeRate">Exchange Rate</label>
+              <button type="button" class="voice-btn" data-voice-key="exchangeRate" aria-label="Listen">🔊</button>
+            </div>
+            <input id="su-fx-rate" type="number" step="any" inputmode="decimal" value="33" class="df-input font-bold" />
+            <span id="fx-helper" class="text-xs text-cyan">1 AED = 33 BDT</span>
+          </div>
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="su-default-hrs" class="field-label" data-i18n="defaultHours">Default Hours</label>
+              <button type="button" class="voice-btn" data-voice-key="defaultHours" aria-label="Listen">🔊</button>
+            </div>
+            <input id="su-default-hrs" type="number" step="any" inputmode="decimal" value="10" class="df-input font-bold" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field-group">
+            <label for="su-shift-in" class="field-label" data-i18n="shiftStart">Shift Start (In)</label>
+            <input id="su-shift-in" type="time" value="10:00" class="df-input" />
+          </div>
+          <div class="field-group">
+            <label for="su-shift-out" class="field-label" data-i18n="shiftEnd">Shift End (Out)</label>
+            <input id="su-shift-out" type="time" value="20:00" class="df-input" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label" data-i18n="rateMode">Salary Type</span>
+          <div class="segmented-3">
+            <button type="button" data-rate-mode="hourly" class="seg-btn active" data-i18n="hourly">Hourly</button>
+            <button type="button" data-rate-mode="daily" class="seg-btn" data-i18n="daily">Daily</button>
+            <button type="button" data-rate-mode="monthly" class="seg-btn" data-i18n="monthly">Monthly</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field-group">
+            <label id="lbl-su-rate" for="su-rate" class="field-label">Hourly Rate</label>
+            <div class="input-wrap">
+              <input id="su-rate" type="number" step="any" inputmode="decimal" value="8" class="df-input has-unit font-bold" />
+              <span id="su-rate-unit" class="input-unit">AED/hr</span>
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="su-ot-rate" class="field-label" data-i18n="otRate">OT Rate (opt.)</label>
+            <div class="input-wrap">
+              <input id="su-ot-rate" type="number" step="any" inputmode="decimal" value="0" class="df-input has-unit font-bold" />
+              <span id="su-ot-unit" class="input-unit">AED/hr</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="su-company" class="field-label" data-i18n="companyName">Company Name (Optional)</label>
+          <input id="su-company" type="text" placeholder="Leave blank or add at print" class="df-input" />
+        </div>
+
+        <button type="submit" class="btn-primary" style="margin-top:4px;">
+          <span data-i18n="saveContinue">Save &amp; Continue</span>
+        </button>
+      </form>
+
+      <div id="recover-panel" class="glass-card glass-card-cyan stack-md" style="padding:16px;display:none;">
+        <div class="row-between">
+          <span class="text-sm font-bold" data-i18n="recoverWithId">Recover with Account ID &amp; Key</span>
+          <button type="button" class="voice-btn" data-voice-key="recover" aria-label="Listen">🔊</button>
+        </div>
+        <input id="rec-id" type="text" placeholder="Account ID (e.g. DF-8492)" class="df-input font-bold" />
+        <input id="rec-key" type="text" placeholder="Recovery Key (e.g. SUN-492-PRO)" class="df-input font-bold" />
+        <button id="btn-do-recover" type="button" class="btn-primary" data-i18n="unlockAccount">Unlock Saved Account</button>
+        <label for="recover-json-input" class="btn-soft btn-cyan-soft" style="width:100%;padding:12px;cursor:pointer;">
+          <span data-i18n="importBackup">Import JSON Backup (Safe Merge)</span>
+        </label>
+        <input id="recover-json-input" type="file" accept=".json,application/json" style="display:none;" />
+      </div>
+    </section>
+
+    <!-- Main 5-Tab App -->
+    <section id="screen-app" class="screen">
+      <header class="app-header">
+        <div class="row-center">
+          <button id="btn-header-back" type="button" class="back-btn-header" aria-label="Back" style="display:none;">←</button>
+          <span style="font-size:17px;font-weight:800;">DutyFlow Pro</span>
+        </div>
+        <div class="row-center">
+          <button type="button" class="voice-btn" data-voice-key="welcome" title="Voice Guide">🔊</button>
+          <span id="fx-pill" class="fx-badge">1 AED = 33 BDT</span>
+        </div>
+      </header>
+
+      <div class="month-bar">
+        <button id="btn-prev-month" type="button" class="month-btn" aria-label="Previous month">‹</button>
+        <h2 id="current-month-label" style="margin:0;font-size:16px;font-weight:800;text-align:center;">December 2026</h2>
+        <button id="btn-next-month" type="button" class="month-btn" aria-label="Next month">›</button>
+      </div>
+
+      <!-- TAB 1: BOARD -->
+      <div id="tab-board" class="tab-panel active stack-md">
+        <div class="grid-2">
+          <div class="glass-card kpi-card" style="border-color:var(--border-cyan);">
+            <div class="row-between">
+              <span class="text-xs font-bold text-muted" data-i18n="todaysDuty">Today's Duty</span>
+              <button type="button" class="voice-btn" data-voice-key="todaysDuty" style="width:20px;height:20px;font-size:10px;">🔊</button>
+            </div>
+            <div id="kpi-today-hrs" class="kpi-value">0.0 Hrs</div>
+            <div id="kpi-today-work" class="text-sm font-bold text-cyan">AED 0</div>
+            <div id="kpi-today-home" class="kpi-home text-muted">≈ 0 BDT</div>
+          </div>
+
+          <div class="glass-card kpi-card" style="border-color:var(--border-cyan);">
+            <div class="row-between">
+              <span class="text-xs font-bold text-muted" data-i18n="monthIncome">Month Income</span>
+              <button type="button" class="voice-btn" data-voice-key="monthIncome" style="width:20px;height:20px;font-size:10px;">🔊</button>
+            </div>
+            <div id="kpi-income-work" class="kpi-value">AED 0</div>
+            <div id="kpi-income-home" class="kpi-home text-cyan">≈ 0 BDT</div>
+            <div id="kpi-income-days" class="kpi-sub">0 Days</div>
+          </div>
+
+          <div class="glass-card kpi-card" style="border-color:var(--rose-border);">
+            <div class="row-between">
+              <span class="text-xs font-bold text-muted" data-i18n="monthlySpend">Expenses</span>
+              <button type="button" class="voice-btn" data-voice-key="expense" style="width:20px;height:20px;font-size:10px;border-color:var(--rose-border);color:#fb7185;">🔊</button>
+            </div>
+            <div id="kpi-spend-work" class="kpi-value">AED 0</div>
+            <div id="kpi-spend-home" class="kpi-home text-rose">≈ 0 BDT</div>
+            <div id="kpi-adv-sub" class="kpi-sub">Advance: 0</div>
+          </div>
+
+          <div class="glass-card savings-glow-card kpi-card">
+            <div class="row-between">
+              <span class="text-xs font-bold text-emerald" data-i18n="sentHome">Main Savings</span>
+              <button type="button" class="voice-btn" data-voice-key="sentHomeCard" style="width:20px;height:20px;font-size:10px;border-color:var(--emerald-border);color:#34d399;">🔊</button>
+            </div>
+            <div id="kpi-remit-home-primary" class="kpi-value" style="color:#34d399;">0 BDT</div>
+            <div id="kpi-remit-work-sub" class="kpi-home text-cyan">≈ AED 0</div>
+            <div class="kpi-sub" data-i18n="savedNotExpense">Saved (Not Expense)</div>
+          </div>
+        </div>
+
+        <div class="glass-card" style="padding:13px 14px;border-color:var(--border-cyan);">
+          <div class="row-between">
+            <div>
+              <div class="row-center">
+                <span class="text-xs font-bold text-muted" data-i18n="netBalance">Net Balance</span>
+                <button type="button" class="voice-btn" data-voice-key="netBalance" style="width:20px;height:20px;font-size:10px;">🔊</button>
+              </div>
+              <div class="text-xs text-muted">Income − Expense − Advance</div>
+            </div>
+            <div style="text-align:right;">
+              <div id="board-net-work" style="font-size:18px;font-weight:800;color:#67e8f9;">AED 0</div>
+              <div id="board-net-home" class="text-xs text-muted">≈ 0 BDT</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="monthly-status-card" class="glass-card stack-sm" style="padding:14px;display:none;border-color:var(--border-cyan);">
+          <div class="row-between">
+            <span class="text-sm font-bold" data-i18n="monthlySalaryStatus">Monthly Salary Status</span>
+            <button id="btn-toggle-monthly-paid" type="button" class="btn-soft btn-amber">Pending</button>
+          </div>
+          <div class="text-xs text-muted" id="monthly-leave-summary">Off / Leave Days: 0</div>
+        </div>
+
+        <div class="glass-card" style="padding:13px;">
+          <div class="text-xs font-bold text-muted" style="margin-bottom:10px;" data-i18n="quickAction">Quick Action</div>
+          <div class="grid-2">
+            <button id="btn-quick-duty" type="button" class="btn-soft btn-cyan-soft">+ <span data-i18n="logDuty">Log Duty</span></button>
+            <button id="btn-quick-remit" type="button" class="btn-soft btn-emerald">+ <span data-i18n="sendHome">Save / Send Home</span></button>
+          </div>
+        </div>
+
+        <div class="glass-card stack-sm" style="padding:14px;">
+          <div class="text-sm font-bold" data-i18n="recentSummary">Recent Activity</div>
+          <div id="board-summary-list" class="stack-sm"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: DUTY LOG -->
+      <div id="tab-duty" class="tab-panel stack-md">
+        <div class="grid-2">
+          <label for="ocr-photo-input" class="btn-soft btn-amber" style="cursor:pointer;">
+            📷 <span data-i18n="uploadPhoto">Timesheet Photo</span>
+          </label>
+          <input id="ocr-photo-input" type="file" accept="image/*" style="display:none;" />
+          <button id="btn-open-timesheet" type="button" class="btn-soft btn-cyan-soft">
+            🖨 <span data-i18n="printTimesheet">Print Timesheet</span>
+          </button>
+        </div>
+
+        <div class="glass-card" style="padding:12px;">
+          <div class="row-between" style="margin-bottom:8px;">
+            <span class="text-xs font-bold text-muted" data-i18n="masterCalendar">Master Calendar (1–30/31)</span>
+            <button type="button" class="voice-btn" data-voice-key="calendar" aria-label="Listen">🔊</button>
+          </div>
+          <div id="cal-grid" class="cal-grid"></div>
+        </div>
+
+        <div class="glass-card glass-card-cyan stack-sm" style="padding:14px;">
+          <div class="row-between">
+            <div class="row-center">
+              <h3 style="margin:0;font-size:14px;font-weight:800;" data-i18n="updateDateEntry">Save / Replace Date</h3>
+              <button type="button" class="voice-btn" data-voice-key="dutyForm" aria-label="Listen">🔊</button>
+            </div>
+            <span id="duty-selected-badge" class="badge" style="background:rgba(0,229,255,0.16);color:#67e8f9;">Today</span>
+          </div>
+
+          <form id="duty-form" novalidate class="stack-sm">
+            <div class="grid-2">
+              <input id="duty-date" type="date" class="df-input" />
+              <select id="duty-status" class="df-input">
+                <option value="Worked">Worked</option>
+                <option value="Off Day">Off Day</option>
+                <option value="Paid Leave">Paid Leave</option>
+                <option value="Sick Leave">Sick Leave</option>
+                <option value="Unpaid Leave">Unpaid Leave</option>
+                <option value="Public Holiday">Public Holiday</option>
+              </select>
+            </div>
+            <div class="grid-2">
+              <input id="duty-in" type="time" value="10:00" class="df-input" />
+              <input id="duty-out" type="time" value="20:00" class="df-input" />
+            </div>
+            <div class="grid-2">
+              <div class="field-group">
+                <div class="field-label-row">
+                  <span class="field-label" data-i18n="regularHours">Regular Hours</span>
+                  <button type="button" class="voice-btn" data-voice-key="dutyHours" style="width:20px;height:20px;font-size:10px;">🔊</button>
+                </div>
+                <div class="stepper-row">
+                  <button type="button" id="btn-hr-minus" class="stepper-btn">−</button>
+                  <input id="duty-hours" type="number" step="any" inputmode="decimal" class="df-input font-extrabold" style="text-align:center;" />
+                  <button type="button" id="btn-hr-plus" class="stepper-btn">+</button>
+                </div>
+              </div>
+              <div class="field-group">
+                <span class="field-label" data-i18n="otHours">OT Hours</span>
+                <input id="duty-ot" type="number" step="any" inputmode="decimal" value="0" class="df-input font-bold" />
+              </div>
+            </div>
+            <div class="grid-3">
+              <input id="duty-bonus" type="number" step="any" inputmode="decimal" placeholder="Bonus" value="0" class="df-input font-bold" />
+              <input id="duty-deduction" type="number" step="any" inputmode="decimal" placeholder="Deduct" value="0" class="df-input font-bold" />
+              <input id="duty-advance" type="number" step="any" inputmode="decimal" placeholder="Advance" value="0" class="df-input font-bold" />
+            </div>
+            <input id="duty-note" type="text" placeholder="Optional note..." class="df-input" />
+            <div id="duty-preview" class="text-xs text-cyan font-bold">Estimated: 0</div>
+            <button type="submit" class="btn-primary" data-i18n="saveShift">Save (Replaces Date)</button>
+          </form>
+        </div>
+
+        <div class="glass-card stack-sm" style="padding:14px;">
+          <div class="text-sm font-bold" data-i18n="monthlyDutyLog">Monthly Duty History</div>
+          <div id="duty-list" class="stack-sm"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: ELEVATED CENTER PROFILE -->
+      <div id="tab-profile" class="tab-panel stack-md">
+        <div class="glass-card glass-card-cyan" style="padding:15px;">
+          <div class="row-center" style="gap:14px;">
+            <div style="position:relative;flex-shrink:0;">
+              <div id="profile-avatar-box" class="avatar-lg"></div>
+              <label for="profile-photo-input" style="position:absolute;bottom:-2px;right:-2px;width:26px;height:26px;border-radius:50%;background:var(--cyan);color:#04151c;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer;">+</label>
+              <input id="profile-photo-input" type="file" accept="image/*" style="display:none;" />
+            </div>
+            <div style="min-width:0;flex:1;">
+              <div id="prof-name" style="font-size:17px;font-weight:800;" class="truncate">Worker Name</div>
+              <div id="prof-pair" class="text-xs text-cyan font-bold">AED → BDT • 1 = 33</div>
+              <div id="prof-contract" class="text-xs text-muted">Hourly • Default 10h</div>
+            </div>
+          </div>
+
+          <div class="cred-box" style="margin-top:12px;">
+            <div class="text-xs text-muted">Account ID • Recovery Key (No Phone/Email)</div>
+            <div id="prof-creds" style="font-size:14px;font-weight:800;color:#67e8f9;margin-top:2px;">DF-0000 • KEY-000-PRO</div>
+          </div>
+
+          <div class="grid-2" style="margin-top:12px;">
+            <button id="btn-edit-profile" type="button" class="btn-soft btn-cyan-soft" data-i18n="editContract">Edit Contract</button>
+            <select id="prof-lang-switch" class="df-input" style="padding:8px 10px;font-size:12px;font-weight:700;">
+              <option value="en">UI: English</option>
+              <option value="bn">UI: বাংলা</option>
+              <option value="ar">UI: العربية</option>
+              <option value="hi">UI: हिन्दी</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="glass-card stack-sm" style="padding:14px;">
+          <div class="row-between">
+            <span class="text-sm font-bold">Voice Engine &amp; Company</span>
+            <button type="button" class="voice-btn" data-voice-key="welcome" aria-label="Test Voice">🔊</button>
+          </div>
+          <div id="voice-status-box" class="text-xs text-cyan" style="padding:8px 10px;border-radius:10px;background:rgba(0,229,255,0.08);border:1px solid rgba(0,229,255,0.25);">
+            Voice Engine: Ready • Multi-source fallback active
+          </div>
+          <div class="grid-2">
+            <input id="prof-company" type="text" placeholder="Company Name (Optional)" class="df-input" />
+            <input id="prof-title" type="text" placeholder="Job Title" class="df-input" />
+          </div>
+          <div class="row-between">
+            <span class="text-xs text-muted">Voice Guide Language</span>
+            <select id="prof-voice-lang" class="df-input" style="width:165px;padding:6px 8px;font-size:12px;">
+              <option value="bn-BD">বাংলা (Bangla)</option>
+              <option value="en-US">English</option>
+              <option value="hi-IN">हिन्दी (Hindi)</option>
+              <option value="ur-PK">اردو (Urdu)</option>
+              <option value="ne-NP">नेपाली (Nepali)</option>
+              <option value="fil-PH">Tagalog</option>
+              <option value="ar-SA">العربية (Arabic)</option>
+              <option value="ms-MY">Bahasa Melayu</option>
+              <option value="id-ID">Bahasa Indonesia</option>
+              <option value="th-TH">ไทย</option>
+              <option value="vi-VN">Tiếng Việt</option>
+              <option value="zh-CN">中文</option>
+              <option value="ja-JP">日本語</option>
+              <option value="ko-KR">한국어</option>
+              <option value="fr-FR">Français</option>
+              <option value="de-DE">Deutsch</option>
+              <option value="es-ES">Español</option>
+              <option value="it-IT">Italiano</option>
+              <option value="pt-PT">Português</option>
+              <option value="ru-RU">Русский</option>
+              <option value="tr-TR">Türkçe</option>
+            </select>
+          </div>
+          <div class="grid-2">
+            <button id="btn-test-voice" type="button" class="btn-soft btn-cyan-soft">🔊 Test Voice Guide</button>
+            <button id="btn-save-company" type="button" class="btn-soft btn-emerald">Save Settings</button>
+          </div>
+        </div>
+
+        <div class="glass-card stack-sm" style="padding:14px;">
+          <div class="text-sm font-bold" data-i18n="lifetimeTotals">Lifetime Totals (All Years)</div>
+          <div class="grid-2">
+            <div class="list-item" style="flex-direction:column;gap:2px;">
+              <span class="text-xs text-muted">Days / Hours</span>
+              <span id="life-days-hrs" class="text-sm font-extrabold text-cyan">0d / 0h</span>
+            </div>
+            <div class="list-item" style="flex-direction:column;gap:2px;">
+              <span class="text-xs text-muted">Total Income</span>
+              <span id="life-income" class="text-sm font-extrabold text-cyan">0</span>
+            </div>
+            <div class="list-item savings-glow-card" style="flex-direction:column;gap:2px;">
+              <span class="text-xs text-emerald">Main Savings (Home)</span>
+              <span id="life-remit-home" class="text-sm font-extrabold text-emerald">0</span>
+              <span id="life-remit-work" class="text-xs text-muted">≈ 0</span>
+            </div>
+            <div class="list-item" style="flex-direction:column;gap:2px;border-color:var(--rose-border);">
+              <span class="text-xs text-muted">Expense + Advance</span>
+              <span id="life-expense" class="text-sm font-extrabold text-rose">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card stack-sm" style="padding:14px;">
+          <div class="text-sm font-bold">Backup &amp; Restore</div>
+          <div class="grid-2">
+            <button id="btn-export-json" type="button" class="btn-soft btn-cyan-soft">Export JSON</button>
+            <button id="btn-export-csv" type="button" class="btn-soft btn-emerald">Export CSV</button>
+          </div>
+          <label for="input-import-json" class="btn-soft" style="width:100%;padding:11px;cursor:pointer;">Import JSON (Safe Merge)</label>
+          <input id="input-import-json" type="file" accept=".json,application/json" style="display:none;" />
+          <button id="btn-reset-data" type="button" class="btn-soft btn-rose" style="width:100%;">Reset / New Account</button>
+        </div>
+      </div>
+
+      <!-- TAB 4: EXPENSES -->
+      <div id="tab-spend" class="tab-panel stack-md">
+        <div class="glass-card stack-sm" style="padding:15px;">
+          <div class="row-between">
+            <span class="text-sm font-bold" data-i18n="addExpense">Add Expense (Living Costs)</span>
+            <button type="button" class="voice-btn" data-voice-key="expense" aria-label="Listen">🔊</button>
+          </div>
+          <form id="spend-form" novalidate class="stack-sm">
+            <div id="spend-cat-pills" class="pill-wrap">
+              <button type="button" class="cat-pill active" data-cat="Room Rent">🏠 Rent</button>
+              <button type="button" class="cat-pill" data-cat="Food">🍽 Food</button>
+              <button type="button" class="cat-pill" data-cat="Transport">🚌 Transport</button>
+              <button type="button" class="cat-pill" data-cat="Mobile/Data">📱 Mobile</button>
+              <button type="button" class="cat-pill" data-cat="Medicine">💊 Health</button>
+              <button type="button" class="cat-pill" data-cat="Advance">💸 Advance</button>
+              <button type="button" class="cat-pill" data-cat="Other">🏷 Other</button>
+            </div>
+            <div class="grid-2">
+              <input id="spend-date" type="date" class="df-input" />
+              <input id="spend-amount" type="number" step="any" inputmode="decimal" placeholder="Amount" class="df-input font-bold" />
+            </div>
+            <input id="spend-note" type="text" placeholder="Optional note..." class="df-input" />
+            <button type="submit" class="btn-soft btn-rose" style="width:100%;padding:12px;">+ Save Expense</button>
+          </form>
+        </div>
+        <div class="glass-card stack-sm" style="padding:14px;">
+          <div class="text-sm font-bold" data-i18n="expenseHistory">Monthly Expenses</div>
+          <div id="spend-list" class="stack-sm"></div>
+        </div>
+      </div>
+
+      <!-- TAB 5: REMITTANCE (MAIN SAVINGS) -->
+      <div id="tab-remit" class="tab-panel stack-md">
+        <div class="glass-card savings-glow-card stack-sm" style="padding:15px;">
+          <div class="row-between">
+            <span class="text-sm font-bold text-emerald" data-i18n="sendRemit">Main Savings / Sent Home</span>
+            <button type="button" class="voice-btn" data-voice-key="remittance" aria-label="Listen" style="border-color:var(--emerald-border);color:#34d399;">🔊</button>
+          </div>
+          <form id="remit-form" novalidate class="stack-sm">
+            <div class="grid-2">
+              <input id="remit-date" type="date" class="df-input" />
+              <input id="remit-rate" type="number" step="any" inputmode="decimal" placeholder="Locked Rate" class="df-input font-bold" />
+            </div>
+            <div class="field-group">
+              <label for="remit-home-amount" class="field-label" style="color:#34d399;">
+                <span data-i18n="homeAmountLabel">Amount Received Home</span> (<span id="remit-home-code">BDT</span>)
+              </label>
+              <div class="input-wrap">
+                <input id="remit-home-amount" type="number" step="any" inputmode="decimal" placeholder="20000" class="df-input has-unit font-extrabold" style="font-size:20px;border-color:rgba(16,185,129,0.65);" />
+                <span id="remit-home-unit" class="input-unit" style="color:#34d399;">BDT</span>
+              </div>
+              <div id="remit-work-preview" class="text-xs font-bold text-cyan">≈ 0.00 AED equivalent</div>
+            </div>
+            <div class="grid-2">
+              <input id="remit-fee" type="number" step="any" inputmode="decimal" placeholder="Transfer Fee" value="0" class="df-input font-bold" />
+              <input id="remit-note" type="text" placeholder="Bank / Wallet" class="df-input" />
+            </div>
+            <button type="submit" class="btn-soft btn-emerald" style="width:100%;padding:12px;">+ Save to Main Savings</button>
+          </form>
+        </div>
+        <div class="glass-card stack-sm" style="padding:14px;">
+          <div class="text-sm font-bold" data-i18n="remitHistory">Sent Home History</div>
+          <div id="remit-list" class="stack-sm"></div>
+        </div>
+      </div>
+
+      <div class="spacer-bottom"></div>
+
+      <nav class="bottom-nav" aria-label="Main navigation">
+        <button type="button" class="nav-btn active" data-tab="board"><span>🏠</span><span data-i18n="navBoard">Board</span></button>
+        <button type="button" class="nav-btn" data-tab="duty"><span>📅</span><span data-i18n="navDuty">Duty Log</span></button>
+        <button type="button" class="nav-profile-btn" data-tab="profile" aria-label="Profile">
+          <div id="nav-profile-ring" class="nav-profile-ring"></div>
+          <span class="nav-profile-label" data-i18n="navProfile">Profile</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="spend"><span>💳</span><span data-i18n="navSpend">Expenses</span></button>
+        <button type="button" class="nav-btn" data-tab="remit"><span>🏦</span><span data-i18n="navRemit">Remittance</span></button>
+      </nav>
+    </section>
+  </div>
+
+  <!-- Credentials Modal -->
+  <div id="modal-creds" class="modal-backdrop">
+    <div class="glass-card glass-card-cyan modal-box stack-sm" style="text-align:center;">
+      <div style="font-size:32px;">🔐</div>
+      <h3 style="margin:0;font-size:17px;font-weight:800;">Save Your Recovery Key</h3>
+      <div class="cred-box">
+        <div class="text-xs text-muted">Account ID</div>
+        <div id="new-acc-id" style="font-size:20px;font-weight:800;color:#67e8f9;">DF-0000</div>
+        <div class="text-xs text-muted" style="margin-top:8px;">Recovery Key</div>
+        <div id="new-rec-key" style="font-size:18px;font-weight:800;color:#fbbf24;">SUN-000-PRO</div>
+      </div>
+      <button id="btn-copy-creds" type="button" class="btn-soft btn-cyan-soft" style="width:100%;">Copy ID &amp; Key</button>
+      <button id="btn-enter-dashboard" type="button" class="btn-primary">Enter Dashboard →</button>
     </div>
   </div>
 
-  <div class="wrap">
-    <header class="glass topbar">
-      <div class="brand">
-        <div class="logo">L1</div>
-        <div>
-          <div style="font-weight:800; font-size:18px;">LedgerOne <span class="pill">v2.2.0</span></div>
-          <div id="subtitle" class="notice" style="margin:0;">Global Executive Financial & Timesheet Workspace</div>
+  <!-- OCR Photo Review Modal -->
+  <div id="modal-ocr" class="modal-backdrop">
+    <div class="glass-card glass-card-cyan modal-box stack-sm">
+      <div class="row-between">
+        <h3 style="margin:0;font-size:15px;font-weight:800;">Timesheet Photo Review</h3>
+        <button id="btn-close-ocr" type="button" class="btn-soft btn-rose" style="padding:5px 10px;">Close</button>
+      </div>
+      <img id="ocr-preview-img" alt="Timesheet preview" style="width:100%;max-height:170px;object-fit:contain;border-radius:10px;background:#000;" />
+      <div class="grid-2">
+        <input id="ocr-start" type="date" class="df-input" style="font-size:12px;" />
+        <input id="ocr-end" type="date" class="df-input" style="font-size:12px;" />
+      </div>
+      <div class="grid-3">
+        <input id="ocr-in" type="time" value="10:00" class="df-input" style="font-size:12px;" />
+        <input id="ocr-out" type="time" value="20:00" class="df-input" style="font-size:12px;" />
+        <input id="ocr-hrs" type="number" step="any" value="10" class="df-input font-bold" style="font-size:12px;" />
+      </div>
+      <button id="btn-apply-ocr" type="button" class="btn-primary">Apply Range to Calendar</button>
+    </div>
+  </div>
+
+  <!-- Rialto-Style Printable / Downloadable Timesheet Modal -->
+  <div id="modal-timesheet" class="modal-backdrop">
+    <div class="glass-card glass-card-cyan modal-box stack-sm">
+      <div class="row-between no-print">
+        <h3 style="margin:0;font-size:16px;font-weight:800;">Timesheet Export &amp; Print</h3>
+        <button id="btn-close-ts" type="button" class="btn-soft btn-rose" style="padding:5px 10px;">Close</button>
+      </div>
+      <div class="no-print stack-sm">
+        <div class="grid-2">
+          <input id="ts-company" type="text" placeholder="Company Name (Editable)" class="df-input" style="font-size:12px;" />
+          <select id="ts-cycle" class="df-input" style="font-size:12px;">
+            <option value="20to20">20th to 20th (21/11–20/12)</option>
+            <option value="month">Calendar Month (1–30/31)</option>
+            <option value="custom">Custom Date Range</option>
+          </select>
+        </div>
+        <div class="grid-2">
+          <input id="ts-dept" type="text" placeholder="Department Name (Optional)" class="df-input" style="font-size:12px;" />
+          <input id="ts-mobile" type="text" placeholder="Mobile (Optional)" class="df-input" style="font-size:12px;" />
+        </div>
+        <div id="ts-custom-dates" class="grid-2" style="display:none;">
+          <input id="ts-start" type="date" class="df-input" style="font-size:12px;" />
+          <input id="ts-end" type="date" class="df-input" style="font-size:12px;" />
+        </div>
+        <div class="grid-3">
+          <button id="btn-print-now" type="button" class="btn-primary" style="padding:9px;font-size:12px;">🖨 Print</button>
+          <button id="btn-dl-ts-html" type="button" class="btn-soft btn-cyan-soft" style="padding:9px;font-size:12px;">⬇ HTML</button>
+          <button id="btn-dl-ts-csv" type="button" class="btn-soft btn-emerald" style="padding:9px;font-size:12px;">⬇ CSV</button>
         </div>
       </div>
-      <div class="controls no-print">
-        <select id="countrySelect" aria-label="Country"></select>
-        <select id="langSelect" aria-label="Language"></select>
-        <button id="voiceBtn" title="Voice Guide">🔊</button>
-        <button id="lockBtn">Lock</button>
-        <button id="printBtn" class="primary">Print A4</button>
-      </div>
-    </header>
 
-    <section class="grid">
-      <div class="glass card">
-        <div id="lblContacts" class="label">Contacts</div>
-        <div id="statContacts" class="val">0</div>
+      <div class="ts-print-header">
+        <div id="ts-head-company" style="font-size:15px;font-weight:800;text-align:center;letter-spacing:0.04em;">COMPANY NAME</div>
+        <div class="ts-meta-grid">
+          <div id="ts-head-month">Month: —</div>
+          <div id="ts-head-dept">Department Name: —</div>
+          <div id="ts-head-mobile">Mobile: —</div>
+        </div>
       </div>
-      <div class="glass card">
-        <div id="lblHours" class="label">Total Hours</div>
-        <div id="statHours" class="val">0.0</div>
-      </div>
-      <div class="glass card">
-        <div id="lblNet" class="label">Net Balance</div>
-        <div id="statNet" class="val">0.00</div>
-      </div>
-      <div class="glass card">
-        <div id="lblLocale" class="label">Active Region</div>
-        <div id="statRegion" class="val" style="font-size:18px;">US · en-US</div>
-      </div>
-    </section>
 
-    <section class="glass form-row no-print">
-      <input id="nameInput" placeholder="Contact / Partner Name" />
-      <input id="hoursInput" type="number" step="0.5" min="0" placeholder="Hours" />
-      <input id="rateInput" type="number" step="0.01" min="0" placeholder="Rate / Amount" />
-      <select id="statusInput">
-        <option value="Active">Active</option>
-        <option value="Sent Home">Sent Home</option>
-        <option value="Settled">Settled</option>
-      </select>
-      <button id="addBtn" class="primary">Add Entry</button>
-    </section>
-
-    <section class="glass table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th id="thName">Name</th>
-            <th id="thCountry">Country</th>
-            <th id="thHours">Hours</th>
-            <th id="thAmount">Amount</th>
-            <th id="thStatus">Status</th>
-            <th class="no-print" id="thAction">Action</th>
-          </tr>
-        </thead>
-        <tbody id="ledgerBody"></tbody>
-      </table>
-      <div class="controls no-print" style="margin-top:12px;">
-        <button id="exportJsonBtn">Export JSON Backup</button>
-        <label class="pill" style="cursor:pointer;">
-          Import JSON <input id="importJsonInput" type="file" accept="application/json" style="display:none;" />
-        </label>
-        <button id="clearBtn" class="danger">Clear All</button>
+      <div class="ts-table-wrap">
+        <table class="ts-table">
+          <thead>
+            <tr><th>SL NO</th><th>Date</th><th>Name</th><th>Time in</th><th>Time out</th><th>Total hour</th><th>Signature</th></tr>
+          </thead>
+          <tbody id="ts-tbody"></tbody>
+        </table>
       </div>
-      <p id="disclaimer" class="notice">
-        Note: Full ISO country/region selection is enabled for 200+ territories; core UI strings include 12 languages with automatic fallback for remaining regions.
-      </p>
-    </section>
+
+      <div class="ts-sign-footer">
+        <div>Name: <span id="ts-foot-name"></span></div>
+        <div>Signature: _______________</div>
+        <div>Date: _______________</div>
+      </div>
+      <div class="ts-app-badge">Generated by DutyFlow Pro</div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="modal-confirm" class="modal-backdrop">
+    <div class="glass-card glass-card-cyan modal-box stack-sm" style="max-width:340px;text-align:center;">
+      <h3 id="confirm-title" style="margin:0;font-size:16px;font-weight:800;">Confirm</h3>
+      <p id="confirm-message" class="text-sm text-muted" style="margin:0;">Are you sure?</p>
+      <div class="grid-2" style="margin-top:8px;">
+        <button id="btn-confirm-cancel" type="button" class="btn-soft">Cancel</button>
+        <button id="btn-confirm-ok" type="button" class="btn-soft btn-rose">Confirm</button>
+      </div>
+    </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "ledgerone_v220_state";
-    const RTL_LANGS = new Set(["ar", "ur", "fa", "he"]);
+    (function () {
+      "use strict";
 
-    const I18N = {
-      en: { subtitle: "Global Executive Financial & Timesheet Workspace", contacts: "Contacts", hours: "Total Hours", net: "Net Balance", region: "Active Region", add: "Add Entry", print: "Print A4", lock: "Lock", name: "Name", country: "Country", status: "Status", action: "Action", voice: "LedgerOne ready. Total entries: {n}, net balance: {bal}." },
-      ar: { subtitle: "مساحة عمل مالية وجداول دوام عالمية", contacts: "جهات الاتصال", hours: "إجمالي الساعات", net: "صافي الرصيد", region: "المنطقة النشطة", add: "إضافة سجل", print: "طباعة A4", lock: "قفل", name: "الاسم", country: "الدولة", status: "الحالة", action: "إجراء", voice: "ليدجر ون جاهز. عدد السجلات: {n}." },
-      it: { subtitle: "Spazio finanziario e timesheet globale", contacts: "Contatti", hours: "Ore totali", net: "Saldo netto", region: "Regione attiva", add: "Aggiungi", print: "Stampa A4", lock: "Blocca", name: "Nome", country: "Paese", status: "Stato", action: "Azione", voice: "LedgerOne pronto. Voci: {n}." },
-      bn: { subtitle: "গ্লোবাল ফিন্যান্সিয়াল ও টাইমশিট ওয়ার্কস্পেস", contacts: "কন্ট্যাক্ট", hours: "মোট ঘণ্টা", net: "নেট ব্যালেন্স", region: "সক্রিয় অঞ্চল", add: "যোগ করুন", print: "A4 প্রিন্ট", lock: "লক", name: "নাম", country: "দেশ", status: "অবস্থা", action: "অ্যাকশন", voice: "LedgerOne ready. Entries: {n}." },
-      es: { subtitle: "Libro mayor y control horario global", contacts: "Contactos", hours: "Horas totales", net: "Saldo neto", region: "Región activa", add: "Agregar", print: "Imprimir A4", lock: "Bloquear", name: "Nombre", country: "País", status: "Estado", action: "Acción", voice: "LedgerOne listo. Registros: {n}." },
-      fr: { subtitle: "Registre financier et feuilles de temps", contacts: "Contacts", hours: "Heures totales", net: "Solde net", region: "Région active", add: "Ajouter", print: "Imprimer A4", lock: "Verrouiller", name: "Nom", country: "Pays", status: "Statut", action: "Action", voice: "LedgerOne prêt. Entrées: {n}." },
-      de: { subtitle: "Globales Finanz- und Zeiterfassungs-Ledger", contacts: "Kontakte", hours: "Gesamtstunden", net: "Nettosaldo", region: "Aktive Region", add: "Hinzufügen", print: "A4 Drucken", lock: "Sperren", name: "Name", country: "Land", status: "Status", action: "Aktion", voice: "LedgerOne bereit. Einträge: {n}." },
-      hi: { subtitle: "ग्लोबल फाइनेंशियल और टाइमशीट वर्कस्पेस", contacts: "संपर्क", hours: "कुल घंटे", net: "शुद्ध शेष", region: "सक्रिय क्षेत्र", add: "जोड़ें", print: "A4 प्रिंट", lock: "लॉक", name: "नाम", country: "देश", status: "स्थिति", action: "कार्रवाई", voice: "LedgerOne ready. Entries: {n}." },
-      ur: { subtitle: "عالمی مالیاتی اور ٹائم شیٹ ورک اسپیس", contacts: "رابطے", hours: "کل گھنٹے", net: "خالص بیلنس", region: "فعال خطہ", add: "شامل کریں", print: "A4 پرنٹ", lock: "لاک", name: "نام", country: "ملک", status: "حالت", action: "عمل", voice: "LedgerOne ready. Entries: {n}." },
-      tl: { subtitle: "Global financial at timesheet workspace", contacts: "Contacts", hours: "Kabuuang oras", net: "Net balance", region: "Aktibong rehiyon", add: "Magdagdag", print: "I-print A4", lock: "I-lock", name: "Pangalan", country: "Bansa", status: "Status", action: "Aksyon", voice: "LedgerOne ready. Entries: {n}." },
-      tr: { subtitle: "Global finans ve zaman çizelgesi alanı", contacts: "Kişiler", hours: "Toplam saat", net: "Net bakiye", region: "Aktif bölge", add: "Ekle", print: "A4 Yazdır", lock: "Kilitle", name: "Ad", country: "Ülke", status: "Durum", action: "İşlem", voice: "LedgerOne ready. Entries: {n}." },
-      ja: { subtitle: "グローバル財務・勤怠ワークスペース", contacts: "連絡先", hours: "合計時間", net: "純残高", region: "地域", add: "追加", print: "A4印刷", lock: "ロック", name: "名前", country: "国", status: "状態", action: "操作", voice: "LedgerOne ready. Entries: {n}." }
-    };
+      const STORAGE_KEY = "dutyflow_pro_single_v1";
+      const CURRENCIES = ["AED", "SAR", "QAR", "KWD", "OMR", "BHD", "USD", "EUR", "GBP", "MYR", "SGD", "BDT", "INR", "PKR", "PHP", "NPR", "EGP"];
+      const COUNTRIES = [
+        { code: "BD", name: "Bangladesh", home: "BDT", voice: "bn-BD", ui: "en" },
+        { code: "IN", name: "India", home: "INR", voice: "hi-IN", ui: "hi" },
+        { code: "PK", name: "Pakistan", home: "PKR", voice: "ur-PK", ui: "en" },
+        { code: "NP", name: "Nepal", home: "NPR", voice: "ne-NP", ui: "en" },
+        { code: "PH", name: "Philippines", home: "PHP", voice: "fil-PH", ui: "en" },
+        { code: "EG", name: "Egypt", home: "EGP", voice: "ar-EG", ui: "ar" },
+        { code: "AE", name: "UAE", home: "AED", voice: "ar-AE", ui: "en" },
+        { code: "SA", name: "Saudi Arabia", home: "SAR", voice: "ar-SA", ui: "ar" },
+        { code: "QA", name: "Qatar", home: "QAR", voice: "ar-QA", ui: "en" },
+        { code: "KW", name: "Kuwait", home: "KWD", voice: "ar-KW", ui: "en" },
+        { code: "OM", name: "Oman", home: "OMR", voice: "ar-OM", ui: "en" },
+        { code: "BH", name: "Bahrain", home: "BHD", voice: "ar-BH", ui: "en" },
+        { code: "MY", name: "Malaysia", home: "MYR", voice: "ms-MY", ui: "en" },
+        { code: "SG", name: "Singapore", home: "SGD", voice: "en-SG", ui: "en" },
+        { code: "ID", name: "Indonesia", home: "USD", voice: "id-ID", ui: "en" },
+        { code: "TH", name: "Thailand", home: "USD", voice: "th-TH", ui: "en" },
+        { code: "VN", name: "Vietnam", home: "USD", voice: "vi-VN", ui: "en" },
+        { code: "CN", name: "China", home: "USD", voice: "zh-CN", ui: "en" },
+        { code: "JP", name: "Japan", home: "USD", voice: "ja-JP", ui: "en" },
+        { code: "KR", name: "South Korea", home: "USD", voice: "ko-KR", ui: "en" },
+        { code: "FR", name: "France", home: "EUR", voice: "fr-FR", ui: "en" },
+        { code: "DE", name: "Germany", home: "EUR", voice: "de-DE", ui: "en" },
+        { code: "GB", name: "United Kingdom", home: "GBP", voice: "en-GB", ui: "en" },
+        { code: "US", name: "United States", home: "USD", voice: "en-US", ui: "en" },
+        { code: "OT", name: "Other Country", home: "USD", voice: "en-US", ui: "en" }
+      ];
+      const LOCALES = { en: "en-US", bn: "bn-BD", ar: "ar-AE", hi: "hi-IN" };
+      const KEY_WORDS = ["SUN", "STAR", "WAVE", "PEAK", "MOON", "FLOW", "GOLD", "FAST"];
 
-    const FALLBACK_CODES = [
-      "AF","AL","DZ","AD","AO","AG","AR","AM","AU","AT","AZ","BS","BH","BD","BB","BY","BE","BZ","BJ","BT","BO","BA","BW","BR","BN","BG","BF","BI","CV","KH","CM","CA","CF","TD","CL","CN","CO","KM","CG","CD","CR","CI","HR","CU","CY","CZ","DK","DJ","DM","DO","EC","EG","SV","GQ","ER","EE","SZ","ET","FJ","FI","FR","GA","GM","GE","DE","GH","GR","GD","GT","GN","GW","GY","HT","HN","HU","IS","IN","ID","IR","IQ","IE","IL","IT","JM","JP","JO","KZ","KE","KI","KP","KR","KW","KG","LA","LV","LB","LS","LR","LY","LI","LT","LU","MG","MW","MY","MV","ML","MT","MH","MR","MU","MX","FM","MD","MC","MN","ME","MA","MZ","MM","NA","NR","NP","NL","NZ","NI","NE","NG","MK","NO","OM","PK","PW","PA","PG","PY","PE","PH","PL","PT","QA","RO","RU","RW","KN","LC","VC","WS","SM","ST","SA","SN","RS","SC","SL","SG","SK","SI","SB","SO","ZA","SS","ES","LK","SD","SR","SE","CH","SY","TW","TJ","TZ","TH","TL","TG","TO","TT","TN","TR","TM","TV","UG","UA","AE","GB","US","UY","UZ","VU","VA","VE","VN","YE","ZM","ZW"
-    ];
-
-    function genRecoveryKey() {
-      const arr = new Uint8Array(12);
-      crypto.getRandomValues(arr);
-      return "L1-" + Array.from(arr, b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (_) {}
-      return {
-        pin: "1234",
-        recoveryKey: genRecoveryKey(),
-        country: "US",
-        lang: "en",
-        entries: []
-      };
-    }
-
-    let state = loadState();
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
-    }
-
-    function buildCountries() {
-      const dn = typeof Intl.DisplayNames === "function" ? new Intl.DisplayNames(["en"], { type: "region" }) : null;
-      const select = document.getElementById("countrySelect");
-      select.innerHTML = "";
-      FALLBACK_CODES.forEach(code => {
-        const name = dn ? (dn.of(code) || code) : code;
-        const opt = document.createElement("option");
-        opt.value = code;
-        opt.textContent = `${code} — ${name}`;
-        if (code === state.country) opt.selected = true;
-        select.appendChild(opt);
-      });
-    }
-
-    function buildLanguages() {
-      const select = document.getElementById("langSelect");
-      const names = {
-        en: "English", ar: "العربية", it: "Italiano", bn: "বাংলা", es: "Español",
-        fr: "Français", de: "Deutsch", hi: "हिन्दी", ur: "اردو", tl: "Filipino",
-        tr: "Türkçe", ja: "日本語"
-      };
-      select.innerHTML = "";
-      Object.keys(I18N).forEach(code => {
-        const opt = document.createElement("option");
-        opt.value = code;
-        opt.textContent = names[code] || code;
-        if (code === state.lang) opt.selected = true;
-        select.appendChild(opt);
-      });
-    }
-
-    function render() {
-      const t = I18N[state.lang] || I18N.en;
-      document.documentElement.lang = state.lang;
-      document.documentElement.dir = RTL_LANGS.has(state.lang) ? "rtl" : "ltr";
-
-      document.getElementById("subtitle").textContent = t.subtitle;
-      document.getElementById("lblContacts").textContent = t.contacts;
-      document.getElementById("lblHours").textContent = t.hours;
-      document.getElementById("lblNet").textContent = t.net;
-      document.getElementById("lblLocale").textContent = t.region;
-      document.getElementById("addBtn").textContent = t.add;
-      document.getElementById("printBtn").textContent = t.print;
-      document.getElementById("lockBtn").textContent = t.lock;
-      document.getElementById("thName").textContent = t.name;
-      document.getElementById("thCountry").textContent = t.country;
-      document.getElementById("thStatus").textContent = t.status;
-      document.getElementById("thAction").textContent = t.action;
-      document.getElementById("recoveryDisplay").textContent = "Recovery Key: " + state.recoveryKey;
-
-      const totalHours = state.entries.reduce((s, e) => s + (Number(e.hours) || 0), 0);
-      const totalAmount = state.entries.reduce((s, e) => s + ((Number(e.hours) || 0) * (Number(e.rate) || 0)), 0);
-      document.getElementById("statContacts").textContent = String(state.entries.length);
-      document.getElementById("statHours").textContent = totalHours.toFixed(1);
-      document.getElementById("statNet").textContent = totalAmount.toFixed(2);
-      document.getElementById("statRegion").textContent = `${state.country} · ${state.lang}`;
-
-      const tbody = document.getElementById("ledgerBody");
-      tbody.innerHTML = "";
-      state.entries.forEach((e, idx) => {
-        const tr = document.createElement("tr");
-        const amount = ((Number(e.hours) || 0) * (Number(e.rate) || 0)).toFixed(2);
-        tr.innerHTML = `
-          <td>${escapeHtml(e.name)}</td>
-          <td>${escapeHtml(e.country)}</td>
-          <td>${Number(e.hours || 0).toFixed(1)}</td>
-          <td>${amount}</td>
-          <td>${escapeHtml(e.status)}</td>
-          <td class="no-print"><button class="danger" data-del="${idx}">×</button></td>
-        `;
-        tbody.appendChild(tr);
-      });
-      saveState();
-    }
-
-    function escapeHtml(s) {
-      return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-    }
-
-    document.getElementById("unlockBtn").addEventListener("click", () => {
-      const pin = document.getElementById("pinInput").value.trim();
-      if (pin === state.pin) {
-        document.getElementById("lockScreen").style.display = "none";
-        document.getElementById("pinInput").value = "";
-      } else {
-        document.getElementById("lockHint").textContent = "Invalid PIN. Try again.";
-      }
-    });
-
-    document.getElementById("resetPinBtn").addEventListener("click", () => {
-      const rec = document.getElementById("recoveryInput").value.trim();
-      const np = document.getElementById("newPinInput").value.trim();
-      if (rec === state.recoveryKey && np.length >= 4) {
-        state.pin = np;
-        saveState();
-        document.getElementById("lockHint").textContent = "PIN updated. Unlock now.";
-      } else {
-        document.getElementById("lockHint").textContent = "Invalid recovery key or PIN (<4 digits).";
-      }
-    });
-
-    document.getElementById("lockBtn").addEventListener("click", () => {
-      document.getElementById("lockScreen").style.display = "grid";
-    });
-
-    document.getElementById("countrySelect").addEventListener("change", e => {
-      state.country = e.target.value;
-      render();
-    });
-
-    document.getElementById("langSelect").addEventListener("change", e => {
-      state.lang = e.target.value;
-      render();
-    });
-
-    document.getElementById("addBtn").addEventListener("click", () => {
-      const name = document.getElementById("nameInput").value.trim();
-      const hours = parseFloat(document.getElementById("hoursInput").value || "0");
-      const rate = parseFloat(document.getElementById("rateInput").value || "0");
-      const status = document.getElementById("statusInput").value;
-      if (!name) return;
-      state.entries.unshift({ name, country: state.country, hours, rate, status });
-      document.getElementById("nameInput").value = "";
-      document.getElementById("hoursInput").value = "";
-      document.getElementById("rateInput").value = "";
-      render();
-    });
-
-    document.getElementById("ledgerBody").addEventListener("click", e => {
-      const btn = e.target.closest("[data-del]");
-      if (!btn) return;
-      state.entries.splice(Number(btn.dataset.del), 1);
-      render();
-    });
-
-    document.getElementById("printBtn").addEventListener("click", () => window.print());
-
-    document.getElementById("voiceBtn").addEventListener("click", () => {
-      if (!("speechSynthesis" in window)) return;
-      const t = I18N[state.lang] || I18N.en;
-      const totalAmount = state.entries.reduce((s, e) => s + ((Number(e.hours) || 0) * (Number(e.rate) || 0)), 0).toFixed(2);
-      const msg = new SpeechSynthesisUtterance(t.voice.replace("{n}", state.entries.length).replace("{bal}", totalAmount));
-      msg.lang = state.lang;
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(msg);
-    });
-
-    document.getElementById("exportJsonBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(state.entries, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "ledgerone-backup.json";
-      a.click();
-    });
-
-    document.getElementById("importJsonInput").addEventListener("change", async e => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      try {
-        const parsed = JSON.parse(await file.text());
-        if (Array.isArray(parsed)) {
-          state.entries = parsed;
-          render();
+      const VOICE_SCRIPTS = {
+        "bn-BD": {
+          welcome: "ডিউটি ফ্লো প্রো-তে স্বাগতম। ফোন নম্বর বা ইমেইল ছাড়াই অ্যাকাউন্ট তৈরি করুন।",
+          country: "আপনার নিজের দেশ বেছে নিন।",
+          language: "স্ক্রিনের লেখা ইংরেজি নাকি বাংলায় রাখবেন তা বেছে নিন।",
+          fullName: "এখানে আপনার পুরো নাম লিখুন।",
+          workCurrency: "আপনি যে দেশে কাজ করেন সেই দেশের মুদ্রা দিন।",
+          homeCurrency: "আপনার নিজের দেশের মুদ্রা দিন।",
+          exchangeRate: "এক কাজের মুদ্রায় আপনার দেশের কত টাকা হয় তা লিখুন।",
+          defaultHours: "প্রতিদিন সাধারণত কয় ঘণ্টা ডিউটি করেন তা লিখুন।",
+          recover: "আপনার অ্যাকাউন্ট আইডি ও রিকভারি কি দিন।",
+          todaysDuty: "এখানে আজকের ডিউটি ঘণ্টা ও আয় দেখা যাচ্ছে।",
+          monthIncome: "এই মাসের মোট আয় এখানে দেখাচ্ছে।",
+          sentHomeCard: "দেশে পাঠানো টাকা আপনার মেইন সেভিংস। এটি কোনো খরচ নয়।",
+          netBalance: "মোট আয় থেকে খরচ ও অগ্রিম বাদ দিয়ে হাতে থাকা টাকা।",
+          calendar: "যেকোনো তারিখে চাপ দিয়ে সেই দিনের ডিউটি বা ছুটি লিখুন।",
+          dutyForm: "একই তারিখে নতুন এন্ট্রি দিলে আগেরটি আপডেট হয়ে যাবে।",
+          dutyHours: "প্লাস বা মাইনাস চেপে আজকের ডিউটি ঘণ্টা দিন।",
+          expense: "রুম ভাড়া, খাবার বা অন্যান্য খরচ এখানে লিখুন।",
+          remittance: "দেশে পাঠানো আসল টাকা বড় করে লিখুন। নিচে কাজের মুদ্রা দেখাবে।"
+        },
+        "en-US": {
+          welcome: "Welcome to DutyFlow Pro. No phone or email required.",
+          country: "Select your home country.",
+          language: "Choose your display language.",
+          fullName: "Enter your full name here.",
+          workCurrency: "Select your work country currency.",
+          homeCurrency: "Select your home country currency.",
+          exchangeRate: "Enter the exchange rate.",
+          defaultHours: "Enter your default daily shift hours.",
+          recover: "Enter your Account ID and Recovery Key.",
+          todaysDuty: "Today's duty hours and earnings.",
+          monthIncome: "Total income for this month.",
+          sentHomeCard: "Money sent home is your Main Savings, not an expense.",
+          netBalance: "Net balance is Income minus Expense minus Advance.",
+          calendar: "Tap any date to add or replace that day's duty.",
+          dutyForm: "Saving on an existing date replaces the previous entry.",
+          dutyHours: "Adjust regular shift hours with plus or minus.",
+          expense: "Log rent, food, transport, or advance.",
+          remittance: "Enter amount received at home first. Work currency appears below."
+        },
+        "hi-IN": {
+          welcome: "ड्यूटी फ्लो प्रो में आपका स्वागत है। फोन या ईमेल की ज़रूरत नहीं।",
+          fullName: "यहाँ अपना पूरा नाम लिखें।",
+          exchangeRate: "विनिमय दर लिखें।",
+          defaultHours: "रोज़ की सामान्य ड्यूटी घंटे लिखें।",
+          expense: "किराया, खाना या अन्य खर्च यहाँ लिखें।",
+          remittance: "घर पर मिली राशि पहले लिखें। यह आपकी मुख्य बचत है।"
+        },
+        "ar-SA": {
+          welcome: "مرحباً بك في ديوتي فلو برو. لا حاجة لهاتف أو بريد.",
+          fullName: "أدخل اسمك الكامل هنا.",
+          exchangeRate: "أدخل سعر الصرف.",
+          defaultHours: "أدخل ساعات الدوام اليومية.",
+          expense: "سجل المصاريف هنا.",
+          remittance: "أدخل المبلغ المستلم في البلد أولاً."
         }
-      } catch (_) {}
-    });
+      };
 
-    document.getElementById("clearBtn").addEventListener("click", () => {
-      if (!confirm("Clear all entries?")) return;
-      state.entries = [];
-      render();
-    });
+      const I18N = {
+        en: {
+          privacySubtitle: "No phone or email required • 100% Offline Private",
+          createAccount: "Create New Account", recoverAccount: "Recover Account",
+          country: "Country", language: "UI Language", fullName: "Full Name",
+          workCurrency: "Work Currency", homeCurrency: "Home Currency", exchangeRate: "Exchange Rate",
+          defaultHours: "Default Hours", shiftStart: "Shift Start (In)", shiftEnd: "Shift End (Out)",
+          rateMode: "Salary Type", hourly: "Hourly", daily: "Daily", monthly: "Monthly",
+          otRate: "OT Rate (opt.)", companyName: "Company Name (Optional)", saveContinue: "Save & Continue",
+          recoverWithId: "Recover with Account ID & Key", unlockAccount: "Unlock Saved Account",
+          importBackup: "Import JSON Backup (Safe Merge)", todaysDuty: "Today's Duty",
+          monthIncome: "Month Income", monthlySpend: "Expenses", sentHome: "Main Savings",
+          savedNotExpense: "Saved (Not Expense)", netBalance: "Net Balance",
+          monthlySalaryStatus: "Monthly Salary Status", quickAction: "Quick Action",
+          logDuty: "Log Duty", sendHome: "Save / Send Home", recentSummary: "Recent Activity",
+          uploadPhoto: "Timesheet Photo", printTimesheet: "Print Timesheet",
+          masterCalendar: "Master Calendar (1–30/31)", updateDateEntry: "Save / Replace Date",
+          regularHours: "Regular Hours", otHours: "OT Hours", saveShift: "Save (Replaces Date)",
+          monthlyDutyLog: "Monthly Duty History", editContract: "Edit Contract",
+          lifetimeTotals: "Lifetime Totals (All Years)", addExpense: "Add Expense (Living Costs)",
+          expenseHistory: "Monthly Expenses", sendRemit: "Main Savings / Sent Home",
+          homeAmountLabel: "Amount Received Home", remitHistory: "Sent Home History",
+          navBoard: "Board", navDuty: "Duty Log", navProfile: "Profile", navSpend: "Expenses", navRemit: "Remittance"
+        },
+        bn: {
+          privacySubtitle: "ফোন বা ইমেইল লাগে না • ১০০% অফলাইন",
+          createAccount: "নতুন অ্যাকাউন্ট", recoverAccount: "অ্যাকাউন্ট উদ্ধার",
+          country: "দেশ", language: "ভাষা", fullName: "পুরো নাম",
+          workCurrency: "কাজের মুদ্রা", homeCurrency: "দেশের মুদ্রা", exchangeRate: "এক্সচেঞ্জ রেট",
+          defaultHours: "ডিফল্ট ঘণ্টা", shiftStart: "শুরুর সময়", shiftEnd: "শেষের সময়",
+          rateMode: "বেতনের ধরন", hourly: "ঘণ্টা", daily: "দৈনিক", monthly: "মাসিক",
+          otRate: "ওভারটাইম রেট", companyName: "কোম্পানির নাম", saveContinue: "সেভ ও শুরু করুন",
+          recoverWithId: "আইডি ও রিকভারি কি দিন", unlockAccount: "অ্যাকাউন্ট খুলুন",
+          importBackup: "JSON ব্যাকআপ আনুন", todaysDuty: "আজকের ডিউটি",
+          monthIncome: "মাসিক আয়", monthlySpend: "খরচ", sentHome: "মেইন সেভিংস",
+          savedNotExpense: "সেভ (খরচ নয়)", netBalance: "হাতে থাকা ব্যালেন্স",
+          monthlySalaryStatus: "মাসিক বেতন অবস্থা", quickAction: "দ্রুত কাজ",
+          logDuty: "ডিউটি লিখুন", sendHome: "দেশে পাঠান", recentSummary: "সাম্প্রতিক হিসাব",
+          uploadPhoto: "টাইমশিট ছবি", printTimesheet: "টাইমশিট প্রিন্ট",
+          masterCalendar: "ক্যালেন্ডার (১–৩০/৩১)", updateDateEntry: "তারিখের এন্ট্রি",
+          regularHours: "ডিউটি ঘণ্টা", otHours: "ওভারটাইম", saveShift: "সেভ (রিপ্লেস)",
+          monthlyDutyLog: "মাসিক ডিউটি তালিকা", editContract: "কন্ট্রাক্ট এডিট",
+          lifetimeTotals: "সর্বমোট হিসাব", addExpense: "খर्च যোগ করুন",
+          expenseHistory: "মাসিক খরচ", sendRemit: "মেইন সেভিংস",
+          homeAmountLabel: "দেশে প্রাপ্ত টাকা", remitHistory: "দেশে পাঠানোর তালিকা",
+          navBoard: "বোর্ড", navDuty: "ডিউটি", navProfile: "প্রোফাইল", navSpend: "খরচ", navRemit: "রেমিট"
+        },
+        ar: {
+          privacySubtitle: "بدون هاتف أو بريد • خاص بالكامل",
+          createAccount: "حساب جديد", recoverAccount: "استعادة الحساب",
+          country: "البلد", language: "اللغة", fullName: "الاسم الكامل",
+          workCurrency: "عملة العمل", homeCurrency: "عملة البلد", exchangeRate: "سعر الصرف",
+          defaultHours: "ساعات العمل", shiftStart: "بداية الدوام", shiftEnd: "نهاية الدوام",
+          rateMode: "نوع الراتب", hourly: "بالساعة", daily: "يومي", monthly: "شهري",
+          otRate: "الإضافي", companyName: "اسم الشركة", saveContinue: "حفظ ومتابعة",
+          recoverWithId: "الاستعادة برقم الحساب", unlockAccount: "فتح الحساب",
+          importBackup: "استيراد JSON", todaysDuty: "دوام اليوم",
+          monthIncome: "دخل الشهر", monthlySpend: "المصاريف", sentHome: "المدخرات الأساسية",
+          savedNotExpense: "ادخار", netBalance: "الرصيد الصافي",
+          monthlySalaryStatus: "حالة الراتب", quickAction: "إجراء سريع",
+          logDuty: "تسجيل دوام", sendHome: "تحويل للوطن", recentSummary: "النشاط الأخير",
+          uploadPhoto: "صورة الجدول", printTimesheet: "طباعة الجدول",
+          masterCalendar: "التقويم", updateDateEntry: "حفظ / استبدال",
+          regularHours: "الساعات", otHours: "إضافي", saveShift: "حفظ",
+          monthlyDutyLog: "سجل الدوام", editContract: "تعديل العقد",
+          lifetimeTotals: "الإجمالي الكلي", addExpense: "إضافة مصروف",
+          expenseHistory: "المصاريف", sendRemit: "المدخرات",
+          homeAmountLabel: "المبلغ بالوطن", remitHistory: "سجل الحوالات",
+          navBoard: "الرئيسية", navDuty: "الدوام", navProfile: "الملف", navSpend: "المصاريف", navRemit: "التحويل"
+        },
+        hi: {
+          privacySubtitle: "बिना फोन या ईमेल • 100% ऑफ़लाइन",
+          createAccount: "नया खाता", recoverAccount: "खाता वापस पाएं",
+          country: "देश", language: "भाषा", fullName: "पूरा नाम",
+          workCurrency: "काम की मुद्रा", homeCurrency: "देश की मुद्रा", exchangeRate: "विनिमय दर",
+          defaultHours: "डिफ़ॉल्ट घंटे", shiftStart: "शुरू", shiftEnd: "खत्म",
+          rateMode: "वेतन प्रकार", hourly: "घंटा", daily: "दैनिक", monthly: "मासिक",
+          otRate: "ओवरटाइम", companyName: "कंपनी", saveContinue: "सेव करें",
+          recoverWithId: "आईडी और की", unlockAccount: "खाता खोलें",
+          importBackup: "JSON बैकअप", todaysDuty: "आज की ड्यूटी",
+          monthIncome: "मासिक आय", monthlySpend: "खर्च", sentHome: "मुख्य बचत",
+          savedNotExpense: "बचत", netBalance: "बचा बैलेंस",
+          monthlySalaryStatus: "मासिक वेतन", quickAction: "त्वरित कार्य",
+          logDuty: "ड्यूटी लिखें", sendHome: "घर भेजें", recentSummary: "हाल का हिसाब",
+          uploadPhoto: "टाइमशीट फोटो", printTimesheet: "टाइमशीट प्रिंट",
+          masterCalendar: "कैलेंडर", updateDateEntry: "सेव / बदलें",
+          regularHours: "घंटे", otHours: "ओवरटाइम", saveShift: "सेव करें",
+          monthlyDutyLog: "ड्यूटी इतिहास", editContract: "कॉन्ट्रैक्ट बदलें",
+          lifetimeTotals: "कुल हिसाब", addExpense: "खर्च जोड़ें",
+          expenseHistory: "खर्च सूची", sendRemit: "मुख्य बचत",
+          homeAmountLabel: "घर पर मिली राशि", remitHistory: "भेजे गए पैसे",
+          navBoard: "बोर्ड", navDuty: "ड्यूटी", navProfile: "प्रोफ़ाइल", navSpend: "खर्च", navRemit: "भेजें"
+        }
+      };
 
-    buildCountries();
-    buildLanguages();
-    render();
+      const defaultState = {
+        signedUp: false,
+        accountId: "",
+        recoveryKey: "",
+        profile: {
+          country: "BD",
+          lang: "en",
+          voiceLang: "bn-BD",
+          name: "",
+          workCurrency: "AED",
+          homeCurrency: "BDT",
+          fxRate: 33,
+          defaultHours: 10,
+          defaultIn: "10:00",
+          defaultOut: "20:00",
+          rateMode: "hourly",
+          rateValue: 8,
+          otRate: 0,
+          companyName: "",
+          jobTitle: "",
+          mobile: "",
+          photoDataUrl: ""
+        },
+        dutiesByDate: {},
+        expenses: [],
+        remittances: [],
+        monthlyPaid: {}
+      };
+
+      let state = loadState();
+      let activeRateMode = state.profile.rateMode || "hourly";
+      let activeSpendCat = "Room Rent";
+      let activeTab = "board";
+      let tabHistory = [];
+      let lastBackPress = 0;
+      let confirmCb = null;
+      let voicesCache = [];
+      let audioCtx = null;
+      let activeAudio = null;
+
+      const now = new Date();
+      let viewYear = now.getFullYear();
+      let viewMonth = now.getMonth();
+      let selectedDate = todayISO();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(defaultState));
+          const parsed = JSON.parse(raw);
+          return {
+            ...JSON.parse(JSON.stringify(defaultState)),
+            ...parsed,
+            profile: { ...defaultState.profile, ...(parsed.profile || {}) }
+          };
+        } catch {
+          return JSON.parse(JSON.stringify(defaultState));
+        }
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      }
+
+      function showToast(msg, tone) {
+        const toast = document.getElementById("toast");
+        const inner = document.getElementById("toast-inner");
+        inner.textContent = msg;
+        inner.style.borderColor = tone === "rose" ? "rgba(244,63,94,0.65)" : tone === "emerald" ? "rgba(16,185,129,0.65)" : "rgba(0,229,255,0.55)";
+        inner.style.color = tone === "rose" ? "#fecdd3" : tone === "emerald" ? "#a7f3d0" : "#fff";
+        toast.classList.add("show");
+        clearTimeout(window.__dfToastTimer);
+        window.__dfToastTimer = setTimeout(() => toast.classList.remove("show"), 3000);
+      }
+
+      function openConfirm(title, message, onOk, okText) {
+        document.getElementById("confirm-title").textContent = title;
+        document.getElementById("confirm-message").textContent = message;
+        document.getElementById("btn-confirm-ok").textContent = okText || "Confirm";
+        confirmCb = onOk;
+        document.getElementById("modal-confirm").classList.add("open");
+      }
+
+      document.getElementById("btn-confirm-cancel").addEventListener("click", () => {
+        document.getElementById("modal-confirm").classList.remove("open");
+        confirmCb = null;
+      });
+      document.getElementById("btn-confirm-ok").addEventListener("click", () => {
+        const fn = confirmCb;
+        document.getElementById("modal-confirm").classList.remove("open");
+        confirmCb = null;
+        if (fn) fn();
+      });
+
+      /* Multi-source Voice Engine */
+      function refreshVoices() {
+        try {
+          if ("speechSynthesis" in window) voicesCache = window.speechSynthesis.getVoices() || [];
+        } catch { voicesCache = []; }
+      }
+      if ("speechSynthesis" in window) {
+        refreshVoices();
+        window.speechSynthesis.onvoiceschanged = refreshVoices;
+      }
+
+      function playChime() {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(760, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(1020, audioCtx.currentTime + 0.08);
+          gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.14);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.15);
+        } catch {}
+      }
+
+      function pickVoice(langCode) {
+        refreshVoices();
+        if (!voicesCache.length) return null;
+        const prefix = (langCode || "en").split("-")[0].toLowerCase();
+        return (
+          voicesCache.find(v => v.lang.toLowerCase() === langCode.toLowerCase()) ||
+          voicesCache.find(v => v.lang.toLowerCase().startsWith(prefix)) ||
+          voicesCache.find(v => v.lang.toLowerCase().startsWith("en")) ||
+          voicesCache[0]
+        );
+      }
+
+      function playStreamFallback(text, langCode) {
+        const shortLang = (langCode || "en").split("-")[0];
+        try {
+          if (activeAudio) { activeAudio.pause(); activeAudio = null; }
+          const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(shortLang)}&q=${encodeURIComponent(text)}`;
+          const audio = new Audio(url);
+          activeAudio = audio;
+          audio.play().catch(() => playChime());
+        } catch {
+          playChime();
+        }
+      }
+
+      function speakGuide(key, btnEl) {
+        const langCode = state.profile.voiceLang || "bn-BD";
+        const dict = VOICE_SCRIPTS[langCode] || VOICE_SCRIPTS[langCode.startsWith("ar") ? "ar-SA" : "en-US"] || VOICE_SCRIPTS["en-US"];
+        const text = dict[key] || VOICE_SCRIPTS["en-US"][key] || "Please enter the required value.";
+
+        playChime();
+        if (btnEl) btnEl.classList.add("speaking");
+        setTimeout(() => { if (btnEl) btnEl.classList.remove("speaking"); }, 900);
+
+        let spokeViaSynth = false;
+        if ("speechSynthesis" in window) {
+          try {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            const voice = pickVoice(langCode);
+            if (voice) {
+              utter.voice = voice;
+              utter.lang = voice.lang;
+            } else {
+              utter.lang = langCode;
+            }
+            utter.rate = 0.96;
+            utter.onstart = () => {
+              spokeViaSynth = true;
+              updateVoiceStatus(`Speaking (${utter.lang})`);
+            };
+            utter.onerror = () => {
+              if (!spokeViaSynth) playStreamFallback(text, langCode);
+            };
+            window.speechSynthesis.speak(utter);
+            setTimeout(() => {
+              if (!spokeViaSynth && !window.speechSynthesis.speaking) {
+                playStreamFallback(text, langCode);
+                updateVoiceStatus(`Audio stream fallback (${langCode})`);
+              }
+            }, 450);
+          } catch {
+            playStreamFallback(text, langCode);
+          }
+        } else {
+          playStreamFallback(text, langCode);
+        }
+
+        showToast("🔊 " + text, "cyan");
+      }
+
+      function updateVoiceStatus(msg) {
+        const box = document.getElementById("voice-status-box");
+        if (box) box.textContent = `Voice Engine: ${msg} • ${voicesCache.length} voices`;
+      }
+
+      function todayISO() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+      function monthKey() { return `${viewYear}-${String(viewMonth + 1).padStart(2, "0")}`; }
+      function inViewMonth(dateStr) {
+        if (!dateStr) return false;
+        const [y, m] = dateStr.split("-").map(Number);
+        return y === viewYear && m - 1 === viewMonth;
+      }
+      function fmtNum(n, dec) {
+        return Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: dec ?? 2 });
+      }
+      function fmtWork(n) { return `${state.profile.workCurrency} ${fmtNum(n, 2)}`; }
+      function fmtHomeDirect(n) { return `${Math.round(Number(n) || 0).toLocaleString()} ${state.profile.homeCurrency}`; }
+      function fmtHomeFromWork(workAmt) {
+        return `≈ ${Math.round((Number(workAmt) || 0) * (Number(state.profile.fxRate) || 0)).toLocaleString()} ${state.profile.homeCurrency}`;
+      }
+      function formatLocalizedMonth(y, m) {
+        try {
+          return new Intl.DateTimeFormat(LOCALES[state.profile.lang] || "en-US", { month: "long", year: "numeric" }).format(new Date(y, m, 1));
+        } catch {
+          return `${y}-${m + 1}`;
+        }
+      }
+
+      function calcDutyGross(entry) {
+        if (!entry) return 0;
+        const hrs = Number(entry.hours) || 0;
+        const otHrs = Number(entry.otHours) || 0;
+        const bonus = Number(entry.bonus) || 0;
+        const deduction = Number(entry.deduction) || 0;
+        const baseRate = Number(state.profile.rateValue) || 0;
+        const otRate = Number(state.profile.otRate) || (state.profile.rateMode === "hourly" ? baseRate : 0);
+        let base = 0;
+        if (entry.status === "Off Day" || entry.status === "Unpaid Leave") base = 0;
+        else if (state.profile.rateMode === "hourly") base = hrs * baseRate;
+        else if (state.profile.rateMode === "daily") base = baseRate;
+        else base = baseRate / 30;
+        return base + otHrs * otRate + bonus - deduction;
+      }
+
+      function applyLanguage(lang) {
+        const dict = I18N[lang] || I18N.en;
+        document.getElementById("app-root").classList.toggle("rtl", lang === "ar");
+        document.querySelectorAll("[data-i18n]").forEach(el => {
+          const k = el.getAttribute("data-i18n");
+          if (dict[k]) el.textContent = dict[k];
+        });
+        document.getElementById("current-month-label").textContent = formatLocalizedMonth(viewYear, viewMonth);
+      }
+
+      function populateSelects() {
+        document.getElementById("su-country").innerHTML = COUNTRIES.map(c => `<option value="${c.code}">${c.name}</option>`).join("");
+        const currHtml = CURRENCIES.map(c => `<option value="${c}">${c}</option>`).join("");
+        document.getElementById("su-work-currency").innerHTML = currHtml;
+        document.getElementById("su-home-currency").innerHTML = currHtml;
+      }
+
+      function setRateModeUI(mode) {
+        activeRateMode = mode;
+        document.querySelectorAll("[data-rate-mode]").forEach(b => b.classList.toggle("active", b.getAttribute("data-rate-mode") === mode));
+        const w = document.getElementById("su-work-currency").value || "AED";
+        document.getElementById("lbl-su-rate").textContent = mode === "hourly" ? "Hourly Rate" : mode === "daily" ? "Daily Rate" : "Monthly Rate";
+        document.getElementById("su-rate-unit").textContent = `${w}/${mode === "hourly" ? "hr" : mode === "daily" ? "day" : "mo"}`;
+        document.getElementById("su-ot-unit").textContent = `${w}/hr`;
+      }
+
+      function updateFxHelper() {
+        const w = document.getElementById("su-work-currency").value;
+        const h = document.getElementById("su-home-currency").value;
+        const r = document.getElementById("su-fx-rate").value || "0";
+        document.getElementById("fx-helper").textContent = `1 ${w} = ${r} ${h}`;
+        setRateModeUI(activeRateMode);
+      }
+
+      function populateSignup() {
+        populateSelects();
+        document.getElementById("su-country").value = state.profile.country || "BD";
+        document.getElementById("su-lang").value = state.profile.lang || "en";
+        document.getElementById("su-name").value = state.profile.name || "";
+        document.getElementById("su-work-currency").value = state.profile.workCurrency || "AED";
+        document.getElementById("su-home-currency").value = state.profile.homeCurrency || "BDT";
+        document.getElementById("su-fx-rate").value = state.profile.fxRate ?? 33;
+        document.getElementById("su-default-hrs").value = state.profile.defaultHours ?? 10;
+        document.getElementById("su-shift-in").value = state.profile.defaultIn || "10:00";
+        document.getElementById("su-shift-out").value = state.profile.defaultOut || "20:00";
+        document.getElementById("su-rate").value = state.profile.rateValue ?? 8;
+        document.getElementById("su-ot-rate").value = state.profile.otRate ?? 0;
+        document.getElementById("su-company").value = state.profile.companyName || "";
+        document.getElementById("btn-signup-back").style.visibility = state.signedUp ? "visible" : "hidden";
+        setRateModeUI(state.profile.rateMode || "hourly");
+        updateFxHelper();
+        applyLanguage(state.profile.lang || "en");
+      }
+
+      function loadDateIntoDutyForm(dateStr) {
+        selectedDate = dateStr;
+        document.getElementById("duty-date").value = dateStr;
+        const existing = state.dutiesByDate[dateStr];
+        document.getElementById("duty-selected-badge").textContent = existing ? `${dateStr} (Saved)` : `${dateStr} (New)`;
+        if (existing) {
+          document.getElementById("duty-status").value = existing.status;
+          document.getElementById("duty-in").value = existing.inTime || state.profile.defaultIn || "10:00";
+          document.getElementById("duty-out").value = existing.outTime || state.profile.defaultOut || "20:00";
+          document.getElementById("duty-hours").value = existing.hours;
+          document.getElementById("duty-ot").value = existing.otHours || 0;
+          document.getElementById("duty-bonus").value = existing.bonus || 0;
+          document.getElementById("duty-deduction").value = existing.deduction || 0;
+          document.getElementById("duty-advance").value = existing.advance || 0;
+          document.getElementById("duty-note").value = existing.note || "";
+        } else {
+          document.getElementById("duty-status").value = "Worked";
+          document.getElementById("duty-in").value = state.profile.defaultIn || "10:00";
+          document.getElementById("duty-out").value = state.profile.defaultOut || "20:00";
+          document.getElementById("duty-hours").value = state.profile.defaultHours ?? 10;
+          document.getElementById("duty-ot").value = 0;
+          document.getElementById("duty-bonus").value = 0;
+          document.getElementById("duty-deduction").value = 0;
+          document.getElementById("duty-advance").value = 0;
+          document.getElementById("duty-note").value = "";
+        }
+        updateDutyPreview();
+        renderCalendar();
+      }
+
+      function updateDutyPreview() {
+        const temp = {
+          status: document.getElementById("duty-status").value,
+          hours: parseFloat(document.getElementById("duty-hours").value) || 0,
+          otHours: parseFloat(document.getElementById("duty-ot").value) || 0,
+          bonus: parseFloat(document.getElementById("duty-bonus").value) || 0,
+          deduction: parseFloat(document.getElementById("duty-deduction").value) || 0
+        };
+        document.getElementById("duty-preview").textContent = `Day Earn: ${fmtWork(calcDutyGross(temp))}`;
+      }
+
+      function updateRemitPreview() {
+        const homeAmt = parseFloat(document.getElementById("remit-home-amount").value) || 0;
+        const rate = parseFloat(document.getElementById("remit-rate").value) || Number(state.profile.fxRate) || 1;
+        document.getElementById("remit-work-preview").textContent = `≈ ${fmtNum(rate > 0 ? homeAmt / rate : 0, 2)} ${state.profile.workCurrency} (at 1 = ${rate})`;
+      }
+
+      function renderCalendar() {
+        const grid = document.getElementById("cal-grid");
+        const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+        let html = "";
+        for (let day = 1; day <= daysInMonth; day++) {
+          const iso = `${viewYear}-${String(viewMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+          const rec = state.dutiesByDate[iso];
+          let cls = "cal-cell", sub = "";
+          if (rec) {
+            if (rec.status === "Worked") { cls += " status-worked"; sub = `${(Number(rec.hours) || 0) + (Number(rec.otHours) || 0)}h`; }
+            else if (rec.status === "Off Day") { cls += " status-off"; sub = "OFF"; }
+            else if (rec.status === "Unpaid Leave") { cls += " status-unpaid"; sub = "ABS"; }
+            else { cls += " status-leave"; sub = "LV"; }
+          }
+          if (iso === selectedDate) cls += " is-selected";
+          html += `<button type="button" class="${cls}" data-cal-date="${iso}"><span>${day}</span><span class="cal-sub">${sub}</span></button>`;
+        }
+        grid.innerHTML = html;
+      }
+
+      function renderAvatars() {
+        const src = state.profile.photoDataUrl;
+        const html = src ? `<img src="${src}" alt="Profile" />` : `<span style="font-size:20px;">👤</span>`;
+        document.getElementById("profile-avatar-box").innerHTML = html;
+        document.getElementById("nav-profile-ring").innerHTML = html;
+      }
+
+      function renderAll() {
+        document.getElementById("current-month-label").textContent = formatLocalizedMonth(viewYear, viewMonth);
+        document.getElementById("fx-pill").textContent = `1 ${state.profile.workCurrency} = ${state.profile.fxRate} ${state.profile.homeCurrency}`;
+        document.getElementById("remit-home-code").textContent = state.profile.homeCurrency;
+        document.getElementById("remit-home-unit").textContent = state.profile.homeCurrency;
+
+        const allDuties = Object.values(state.dutiesByDate);
+        const mDuties = allDuties.filter(d => inViewMonth(d.date)).sort((a, b) => b.date.localeCompare(a.date));
+        const mExpenses = state.expenses.filter(e => inViewMonth(e.date)).sort((a, b) => b.date.localeCompare(a.date));
+        const mRemits = state.remittances.filter(r => inViewMonth(r.date)).sort((a, b) => b.date.localeCompare(a.date));
+
+        const tRec = state.dutiesByDate[todayISO()];
+        const tHrs = tRec ? (Number(tRec.hours) || 0) + (Number(tRec.otHours) || 0) : 0;
+        const tEarn = tRec ? calcDutyGross(tRec) : 0;
+
+        const mIncome = state.profile.rateMode === "monthly"
+          ? Number(state.profile.rateValue) + mDuties.reduce((s, d) => s + (Number(d.bonus) || 0) - (Number(d.deduction) || 0), 0)
+          : mDuties.reduce((s, d) => s + calcDutyGross(d), 0);
+        const mDays = mDuties.filter(d => d.status === "Worked" || d.status === "Public Holiday").length;
+        const mLivingSpend = mExpenses.filter(e => e.category !== "Advance").reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const mAdvance = mExpenses.filter(e => e.category === "Advance").reduce((s, e) => s + (Number(e.amount) || 0), 0)
+          + mDuties.reduce((s, d) => s + (Number(d.advance) || 0), 0);
+        const mRemitHome = mRemits.reduce((s, r) => s + (Number(r.homeAmount) || 0), 0);
+        const mRemitWork = mRemits.reduce((s, r) => s + ((Number(r.homeAmount) || 0) / (Number(r.lockedRate) || Number(state.profile.fxRate) || 1)), 0);
+        const mNetBalance = mIncome - mLivingSpend - mAdvance;
+
+        document.getElementById("kpi-today-hrs").textContent = `${tHrs.toFixed(1)} Hrs`;
+        document.getElementById("kpi-today-work").textContent = fmtWork(tEarn);
+        document.getElementById("kpi-today-home").textContent = fmtHomeFromWork(tEarn);
+        document.getElementById("kpi-income-work").textContent = fmtWork(mIncome);
+        document.getElementById("kpi-income-home").textContent = fmtHomeFromWork(mIncome);
+        document.getElementById("kpi-income-days").textContent = `${mDays} Days`;
+        document.getElementById("kpi-spend-work").textContent = fmtWork(mLivingSpend);
+        document.getElementById("kpi-spend-home").textContent = fmtHomeFromWork(mLivingSpend);
+        document.getElementById("kpi-adv-sub").textContent = `Advance: ${fmtWork(mAdvance)}`;
+        document.getElementById("kpi-remit-home-primary").textContent = fmtHomeDirect(mRemitHome);
+        document.getElementById("kpi-remit-work-sub").textContent = `≈ ${fmtWork(mRemitWork)}`;
+        document.getElementById("board-net-work").textContent = fmtWork(mNetBalance);
+        document.getElementById("board-net-home").textContent = fmtHomeFromWork(mNetBalance);
+
+        const mCard = document.getElementById("monthly-status-card");
+        if (state.profile.rateMode === "monthly") {
+          mCard.style.display = "flex";
+          const isPaid = Boolean(state.monthlyPaid[monthKey()]);
+          const btn = document.getElementById("btn-toggle-monthly-paid");
+          btn.textContent = isPaid ? "Paid ✅" : "Pending";
+          btn.className = `btn-soft ${isPaid ? "btn-emerald" : "btn-amber"}`;
+          document.getElementById("monthly-leave-summary").textContent = `Off / Leave Days: ${mDuties.filter(d => d.status !== "Worked").length}`;
+        } else {
+          mCard.style.display = "none";
+        }
+
+        const summary = [
+          ...mDuties.slice(0, 2).map(d => `🟢 ${d.date}: ${d.status} (${d.inTime || ""}–${d.outTime || ""})`),
+          ...mRemits.slice(0, 2).map(r => `💚 ${r.date}: Saved ${fmtHomeDirect(r.homeAmount)}`),
+          ...mExpenses.slice(0, 2).map(e => `🔴 ${e.date}: ${e.category} • ${fmtWork(e.amount)}`)
+        ];
+        document.getElementById("board-summary-list").innerHTML = summary.length
+          ? summary.map(t => `<div class="text-xs" style="padding:8px 10px;border-radius:10px;background:rgba(7,15,19,0.8);">${t}</div>`).join("")
+          : `<div class="text-xs text-muted" style="text-align:center;">No activity yet.</div>`;
+
+        renderCalendar();
+
+        document.getElementById("duty-list").innerHTML = mDuties.length
+          ? mDuties.map(d => `<div class="list-item"><div><div class="text-sm font-bold">${d.date} • <span class="badge" style="background:rgba(0,229,255,0.14);color:#67e8f9;">${d.status}</span></div><div class="text-xs text-muted">${d.inTime || "-"}–${d.outTime || "-"} | ${(Number(d.hours) || 0) + (Number(d.otHours) || 0)}h</div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-soft btn-cyan-soft" style="padding:5px 8px;" data-pick-date="${d.date}">Edit</button><button type="button" class="btn-soft btn-rose" style="padding:5px 8px;" data-del-date="${d.date}">Del</button></div></div>`).join("")
+          : `<div class="text-xs text-muted" style="text-align:center;">No duty records.</div>`;
+
+        document.getElementById("spend-list").innerHTML = mExpenses.length
+          ? mExpenses.map(e => `<div class="list-item"><div><div class="text-sm font-bold">${e.category} • <span class="text-rose">${fmtWork(e.amount)}</span></div><div class="text-xs text-muted">${e.date}</div></div><button type="button" class="btn-soft btn-rose" style="padding:5px 8px;" data-del-spend="${e.id}">Del</button></div>`).join("")
+          : `<div class="text-xs text-muted" style="text-align:center;">No expenses.</div>`;
+
+        document.getElementById("remit-list").innerHTML = mRemits.length
+          ? mRemits.map(r => `<div class="list-item savings-glow-card"><div><div class="text-sm font-extrabold text-emerald">${fmtHomeDirect(r.homeAmount)}</div><div class="text-xs text-cyan">≈ ${fmtWork((r.homeAmount || 0) / (r.lockedRate || 1))} • ${r.date}</div></div><button type="button" class="btn-soft btn-rose" style="padding:5px 8px;" data-del-remit="${r.id}">Del</button></div>`).join("")
+          : `<div class="text-xs text-muted" style="text-align:center;">No savings sent home yet.</div>`;
+
+        document.getElementById("prof-name").textContent = state.profile.name || "Worker";
+        document.getElementById("prof-pair").textContent = `${state.profile.workCurrency} → ${state.profile.homeCurrency} • 1 = ${state.profile.fxRate}`;
+        document.getElementById("prof-contract").textContent = `${state.profile.rateMode.toUpperCase()} • Default ${state.profile.defaultHours}h`;
+        document.getElementById("prof-creds").textContent = `${state.accountId || "DF-0000"} • ${state.recoveryKey || "KEY-000-PRO"}`;
+        document.getElementById("prof-lang-switch").value = state.profile.lang || "en";
+        document.getElementById("prof-voice-lang").value = state.profile.voiceLang || "bn-BD";
+        document.getElementById("prof-company").value = state.profile.companyName || "";
+        document.getElementById("prof-title").value = state.profile.jobTitle || "";
+
+        const lDays = allDuties.filter(d => d.status === "Worked" || d.status === "Public Holiday").length;
+        const lHrs = allDuties.reduce((s, d) => s + (Number(d.hours) || 0) + (Number(d.otHours) || 0), 0);
+        const lInc = allDuties.reduce((s, d) => s + calcDutyGross(d), 0);
+        const lExpAdv = state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0) + allDuties.reduce((s, d) => s + (Number(d.advance) || 0), 0);
+        const lRemHome = state.remittances.reduce((s, r) => s + (Number(r.homeAmount) || 0), 0);
+        const lRemWork = state.remittances.reduce((s, r) => s + ((Number(r.homeAmount) || 0) / (Number(r.lockedRate) || 1)), 0);
+
+        document.getElementById("life-days-hrs").textContent = `${lDays}d / ${lHrs.toFixed(1)}h`;
+        document.getElementById("life-income").textContent = fmtWork(lInc);
+        document.getElementById("life-remit-home").textContent = fmtHomeDirect(lRemHome);
+        document.getElementById("life-remit-work").textContent = `≈ ${fmtWork(lRemWork)}`;
+        document.getElementById("life-expense").textContent = fmtWork(lExpAdv);
+
+        renderAvatars();
+        updateRemitPreview();
+      }
+
+      function showScreen(id) {
+        document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+        document.getElementById(id).classList.add("active");
+      }
+
+      function switchTab(tab, pushHist) {
+        if (pushHist !== false && tab !== activeTab) {
+          tabHistory.push(activeTab);
+          try { history.pushState({ tab }, "", ""); } catch {}
+        }
+        activeTab = tab;
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        document.getElementById(`tab-${tab}`).classList.add("active");
+        document.querySelectorAll(".nav-btn, .nav-profile-btn").forEach(b => b.classList.remove("active"));
+        document.querySelector(`[data-tab="${tab}"]`)?.classList.add("active");
+        document.getElementById("btn-header-back").style.display = tab === "board" ? "none" : "inline-flex";
+        if (tab === "duty") loadDateIntoDutyForm(selectedDate);
+        renderAll();
+      }
+
+      function handleBackNavigation() {
+        const openModal = document.querySelector(".modal-backdrop.open");
+        if (openModal && openModal.id !== "modal-creds") { openModal.classList.remove("open"); return; }
+        if (document.getElementById("screen-signup").classList.contains("active") && state.signedUp) { showScreen("screen-app"); return; }
+        if (tabHistory.length > 0) { switchTab(tabHistory.pop(), false); return; }
+        if (activeTab !== "board") { switchTab("board", false); return; }
+        const t = Date.now();
+        if (t - lastBackPress < 2200) {
+          showToast("DutyFlow Pro is ready.", "cyan");
+        } else {
+          lastBackPress = t;
+          showToast("Press Back again on Home Board.", "cyan");
+          try { history.pushState({ tab: "board" }, "", ""); } catch {}
+        }
+      }
+
+      window.addEventListener("popstate", handleBackNavigation);
+      document.getElementById("btn-header-back").addEventListener("click", handleBackNavigation);
+      document.getElementById("btn-signup-back").addEventListener("click", handleBackNavigation);
+
+      document.addEventListener("click", e => {
+        const vb = e.target.closest("[data-voice-key]");
+        if (vb) {
+          e.preventDefault();
+          e.stopPropagation();
+          speakGuide(vb.getAttribute("data-voice-key"), vb);
+        }
+      });
+      document.getElementById("btn-test-voice").addEventListener("click", () => speakGuide("welcome", document.getElementById("btn-test-voice")));
+
+      // Auth
+      document.getElementById("btn-auth-create").addEventListener("click", () => {
+        document.getElementById("btn-auth-create").classList.add("active");
+        document.getElementById("btn-auth-recover").classList.remove("active");
+        document.getElementById("signup-form").style.display = "flex";
+        document.getElementById("recover-panel").style.display = "none";
+      });
+      document.getElementById("btn-auth-recover").addEventListener("click", () => {
+        document.getElementById("btn-auth-recover").classList.add("active");
+        document.getElementById("btn-auth-create").classList.remove("active");
+        document.getElementById("signup-form").style.display = "none";
+        document.getElementById("recover-panel").style.display = "flex";
+      });
+
+      document.getElementById("su-country").addEventListener("change", e => {
+        const c = COUNTRIES.find(x => x.code === e.target.value);
+        if (c) {
+          document.getElementById("su-home-currency").value = c.home;
+          state.profile.voiceLang = c.voice;
+          document.getElementById("su-lang").value = c.ui;
+          applyLanguage(c.ui);
+        }
+        updateFxHelper();
+      });
+
+      document.querySelectorAll("[data-rate-mode]").forEach(b => b.addEventListener("click", () => setRateModeUI(b.getAttribute("data-rate-mode"))));
+      document.getElementById("su-lang").addEventListener("change", e => applyLanguage(e.target.value));
+      document.getElementById("su-work-currency").addEventListener("change", updateFxHelper);
+      document.getElementById("su-home-currency").addEventListener("change", updateFxHelper);
+      document.getElementById("su-fx-rate").addEventListener("input", updateFxHelper);
+
+      document.getElementById("signup-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const name = document.getElementById("su-name").value.trim();
+        const fx = parseFloat(document.getElementById("su-fx-rate").value);
+        const rate = parseFloat(document.getElementById("su-rate").value);
+        if (!name) return showToast("Please enter your Full Name.", "rose");
+        if (isNaN(fx) || fx <= 0) return showToast("Enter a valid Exchange Rate.", "rose");
+        if (isNaN(rate) || rate < 0) return showToast("Enter a valid Salary Rate.", "rose");
+
+        const isNew = !state.signedUp;
+        if (!state.accountId) {
+          state.accountId = `DF-${Math.floor(1000 + Math.random() * 9000)}`;
+          state.recoveryKey = `${KEY_WORDS[Math.floor(Math.random() * KEY_WORDS.length)]}-${Math.floor(100 + Math.random() * 900)}-PRO`;
+        }
+        const c = COUNTRIES.find(x => x.code === document.getElementById("su-country").value);
+        state.signedUp = true;
+        state.profile = {
+          ...state.profile,
+          country: c ? c.code : "BD",
+          lang: document.getElementById("su-lang").value,
+          voiceLang: c ? c.voice : "bn-BD",
+          name,
+          workCurrency: document.getElementById("su-work-currency").value,
+          homeCurrency: document.getElementById("su-home-currency").value,
+          fxRate: fx,
+          defaultHours: parseFloat(document.getElementById("su-default-hrs").value) || 10,
+          defaultIn: document.getElementById("su-shift-in").value || "10:00",
+          defaultOut: document.getElementById("su-shift-out").value || "20:00",
+          rateMode: activeRateMode,
+          rateValue: rate,
+          otRate: parseFloat(document.getElementById("su-ot-rate").value) || 0,
+          companyName: document.getElementById("su-company").value.trim()
+        };
+        saveState();
+        applyLanguage(state.profile.lang);
+        document.getElementById("remit-rate").value = fx;
+        if (isNew) {
+          document.getElementById("new-acc-id").textContent = state.accountId;
+          document.getElementById("new-rec-key").textContent = state.recoveryKey;
+          document.getElementById("modal-creds").classList.add("open");
+        } else {
+          showScreen("screen-app");
+          switchTab("board", false);
+          showToast("Contract updated!", "emerald");
+        }
+      });
+
+      document.getElementById("btn-copy-creds").addEventListener("click", () => {
+        const ta = document.createElement("textarea");
+        ta.value = `Account ID: ${state.accountId}\nRecovery Key: ${state.recoveryKey}`;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch {}
+        document.body.removeChild(ta);
+        showToast("Copied ID & Key!", "emerald");
+      });
+      document.getElementById("btn-enter-dashboard").addEventListener("click", () => {
+        document.getElementById("modal-creds").classList.remove("open");
+        showScreen("screen-app");
+        try { history.pushState({ tab: "board" }, "", ""); } catch {}
+        switchTab("board", false);
+      });
+
+      document.getElementById("btn-do-recover").addEventListener("click", () => {
+        const id = document.getElementById("rec-id").value.trim().toUpperCase();
+        const key = document.getElementById("rec-key").value.trim().toUpperCase();
+        if (state.accountId && id === state.accountId && key === state.recoveryKey) {
+          showScreen("screen-app");
+          switchTab("board", false);
+          showToast("Account unlocked!", "emerald");
+        } else {
+          showToast("Not found locally. Import JSON backup below.", "rose");
+        }
+      });
+
+      // Tabs & Month
+      document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => switchTab(b.getAttribute("data-tab"))));
+      document.getElementById("btn-prev-month").addEventListener("click", () => { viewMonth--; if (viewMonth < 0) { viewMonth = 11; viewYear--; } renderAll(); });
+      document.getElementById("btn-next-month").addEventListener("click", () => { viewMonth++; if (viewMonth > 11) { viewMonth = 0; viewYear++; } renderAll(); });
+      document.getElementById("btn-quick-duty").addEventListener("click", () => switchTab("duty"));
+      document.getElementById("btn-quick-remit").addEventListener("click", () => switchTab("remit"));
+      document.getElementById("btn-toggle-monthly-paid").addEventListener("click", () => { state.monthlyPaid[monthKey()] = !state.monthlyPaid[monthKey()]; saveState(); renderAll(); });
+
+      // Duty Entry (One-entry-per-date replacement)
+      document.getElementById("btn-hr-minus").addEventListener("click", () => { const el = document.getElementById("duty-hours"); el.value = Math.max(0, (parseFloat(el.value) || 0) - 1); updateDutyPreview(); });
+      document.getElementById("btn-hr-plus").addEventListener("click", () => { const el = document.getElementById("duty-hours"); el.value = (parseFloat(el.value) || 0) + 1; updateDutyPreview(); });
+      document.getElementById("duty-date").addEventListener("change", e => loadDateIntoDutyForm(e.target.value));
+      ["duty-status", "duty-hours", "duty-ot", "duty-bonus", "duty-deduction", "duty-advance"].forEach(id => {
+        document.getElementById(id).addEventListener("input", updateDutyPreview);
+        document.getElementById(id).addEventListener("change", updateDutyPreview);
+      });
+
+      document.getElementById("duty-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const date = document.getElementById("duty-date").value || todayISO();
+        const status = document.getElementById("duty-status").value;
+        const hadPrev = Boolean(state.dutiesByDate[date]);
+        const isOffLike = status === "Off Day" || status === "Unpaid Leave";
+        state.dutiesByDate[date] = {
+          date,
+          status,
+          inTime: isOffLike ? "" : document.getElementById("duty-in").value,
+          outTime: isOffLike ? "" : document.getElementById("duty-out").value,
+          hours: isOffLike ? 0 : (parseFloat(document.getElementById("duty-hours").value) || 0),
+          otHours: isOffLike ? 0 : (parseFloat(document.getElementById("duty-ot").value) || 0),
+          bonus: parseFloat(document.getElementById("duty-bonus").value) || 0,
+          deduction: parseFloat(document.getElementById("duty-deduction").value) || 0,
+          advance: parseFloat(document.getElementById("duty-advance").value) || 0,
+          note: document.getElementById("duty-note").value.trim()
+        };
+        selectedDate = date;
+        saveState();
+        renderAll();
+        showToast(hadPrev ? `Replaced ${date} → ${status}` : `Saved ${date} → ${status}`, "emerald");
+      });
+
+      // Photo OCR Review
+      document.getElementById("ocr-photo-input").addEventListener("change", e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          document.getElementById("ocr-preview-img").src = ev.target.result;
+          document.getElementById("ocr-start").value = `${viewYear}-${String(viewMonth + 1).padStart(2, "0")}-01`;
+          document.getElementById("ocr-end").value = todayISO();
+          document.getElementById("ocr-in").value = state.profile.defaultIn || "10:00";
+          document.getElementById("ocr-out").value = state.profile.defaultOut || "20:00";
+          document.getElementById("ocr-hrs").value = state.profile.defaultHours ?? 10;
+          document.getElementById("modal-ocr").classList.add("open");
+        };
+        reader.readAsDataURL(file);
+        e.target.value = "";
+      });
+      document.getElementById("btn-close-ocr").addEventListener("click", () => document.getElementById("modal-ocr").classList.remove("open"));
+      document.getElementById("btn-apply-ocr").addEventListener("click", () => {
+        const s = new Date(document.getElementById("ocr-start").value);
+        const en = new Date(document.getElementById("ocr-end").value);
+        if (isNaN(s.getTime()) || isNaN(en.getTime()) || s > en) return showToast("Invalid date range.", "rose");
+        const inT = document.getElementById("ocr-in").value;
+        const outT = document.getElementById("ocr-out").value;
+        const hrs = parseFloat(document.getElementById("ocr-hrs").value) || 0;
+        for (let d = new Date(s); d <= en; d.setDate(d.getDate() + 1)) {
+          const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+          state.dutiesByDate[iso] = { date: iso, status: "Worked", inTime: inT, outTime: outT, hours: hrs, otHours: 0, bonus: 0, deduction: 0, advance: 0, note: "Photo fill" };
+        }
+        saveState();
+        renderAll();
+        document.getElementById("modal-ocr").classList.remove("open");
+        showToast("Range applied!", "emerald");
+      });
+
+      // Expenses & Remittance
+      document.querySelectorAll("#spend-cat-pills .cat-pill").forEach(p => p.addEventListener("click", () => {
+        document.querySelectorAll("#spend-cat-pills .cat-pill").forEach(x => x.classList.remove("active"));
+        p.classList.add("active");
+        activeSpendCat = p.getAttribute("data-cat");
+      }));
+      document.getElementById("spend-date").value = todayISO();
+      document.getElementById("spend-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const amount = parseFloat(document.getElementById("spend-amount").value);
+        if (isNaN(amount) || amount <= 0) return showToast("Enter a valid amount.", "rose");
+        state.expenses.push({
+          id: `exp_${Date.now()}`,
+          date: document.getElementById("spend-date").value || todayISO(),
+          category: activeSpendCat,
+          amount,
+          note: document.getElementById("spend-note").value.trim()
+        });
+        document.getElementById("spend-amount").value = "";
+        document.getElementById("spend-note").value = "";
+        saveState();
+        renderAll();
+        showToast("Expense saved!", "emerald");
+      });
+
+      document.getElementById("remit-date").value = todayISO();
+      document.getElementById("remit-home-amount").addEventListener("input", updateRemitPreview);
+      document.getElementById("remit-rate").addEventListener("input", updateRemitPreview);
+      document.getElementById("remit-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const homeAmount = parseFloat(document.getElementById("remit-home-amount").value);
+        const lockedRate = parseFloat(document.getElementById("remit-rate").value) || Number(state.profile.fxRate) || 1;
+        if (isNaN(homeAmount) || homeAmount <= 0) return showToast("Enter Home Currency amount.", "rose");
+        state.remittances.push({
+          id: `rem_${Date.now()}`,
+          date: document.getElementById("remit-date").value || todayISO(),
+          homeAmount,
+          lockedRate,
+          feeWork: parseFloat(document.getElementById("remit-fee").value) || 0,
+          note: document.getElementById("remit-note").value.trim()
+        });
+        document.getElementById("remit-home-amount").value = "";
+        document.getElementById("remit-note").value = "";
+        saveState();
+        renderAll();
+        showToast("Saved to Main Savings!", "emerald");
+      });
+
+      document.addEventListener("click", e => {
+        const calBtn = e.target.closest("[data-cal-date]");
+        if (calBtn) { loadDateIntoDutyForm(calBtn.getAttribute("data-cal-date")); return; }
+        const pick = e.target.getAttribute("data-pick-date");
+        if (pick) { loadDateIntoDutyForm(pick); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+        const delD = e.target.getAttribute("data-del-date");
+        if (delD) openConfirm("Delete Entry", `Delete ${delD}?`, () => { delete state.dutiesByDate[delD]; saveState(); renderAll(); }, "Delete");
+        const delS = e.target.getAttribute("data-del-spend");
+        if (delS) openConfirm("Delete Expense", "Remove expense?", () => { state.expenses = state.expenses.filter(x => x.id !== delS); saveState(); renderAll(); }, "Delete");
+        const delR = e.target.getAttribute("data-del-remit");
+        if (delR) openConfirm("Delete Savings", "Remove remittance?", () => { state.remittances = state.remittances.filter(x => x.id !== delR); saveState(); renderAll(); }, "Delete");
+      });
+
+      // Rialto-Style Timesheet Export & Print
+      function getTimesheetRange() {
+        const cycle = document.getElementById("ts-cycle").value;
+        if (cycle === "20to20") return [new Date(viewYear, viewMonth - 1, 21), new Date(viewYear, viewMonth, 20)];
+        if (cycle === "month") return [new Date(viewYear, viewMonth, 1), new Date(viewYear, viewMonth + 1, 0)];
+        return [new Date(document.getElementById("ts-start").value || todayISO()), new Date(document.getElementById("ts-end").value || todayISO())];
+      }
+
+      function renderTimesheetTable() {
+        const company = document.getElementById("ts-company").value.trim() || state.profile.companyName || "COMPANY NAME";
+        const dept = document.getElementById("ts-dept").value.trim() || "—";
+        const mobile = document.getElementById("ts-mobile").value.trim() || state.profile.mobile || "—";
+        const [start, end] = getTimesheetRange();
+        const empName = state.profile.name || "Worker";
+
+        document.getElementById("ts-head-company").textContent = company.toUpperCase();
+        document.getElementById("ts-head-month").textContent = `Month: ${formatLocalizedMonth(viewYear, viewMonth)}`;
+        document.getElementById("ts-head-dept").textContent = `Department Name: ${dept}`;
+        document.getElementById("ts-head-mobile").textContent = `Mobile: ${mobile}`;
+        document.getElementById("ts-foot-name").textContent = empName;
+
+        let rows = "", sl = 1, totHrs = 0;
+        for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+          const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+          const label = `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getFullYear()).slice(-2)}`;
+          const rec = state.dutiesByDate[iso];
+          const isOff = rec?.status === "Off Day";
+          const total = rec ? (isOff ? "OFF" : String((Number(rec.hours) || 0) + (Number(rec.otHours) || 0))) : "";
+          if (rec && !isOff) totHrs += (Number(rec.hours) || 0) + (Number(rec.otHours) || 0);
+          rows += `<tr><td>${sl++}</td><td>${label}</td><td>${rec ? empName : ""}</td><td>${isOff ? "OFF" : (rec?.inTime || "")}</td><td>${isOff ? "OFF" : (rec?.outTime || "")}</td><td>${total}</td><td>${rec ? empName : ""}</td></tr>`;
+        }
+        rows += `<tr style="font-weight:800;background:#f1f5f9;"><td colspan="5">TOTAL HOURS</td><td>${totHrs.toFixed(1)}</td><td></td></tr>`;
+        document.getElementById("ts-tbody").innerHTML = rows;
+      }
+
+      document.getElementById("btn-open-timesheet").addEventListener("click", () => {
+        document.getElementById("ts-company").value = state.profile.companyName || "";
+        document.getElementById("modal-timesheet").classList.add("open");
+        renderTimesheetTable();
+      });
+      document.getElementById("btn-close-ts").addEventListener("click", () => document.getElementById("modal-timesheet").classList.remove("open"));
+      document.getElementById("ts-cycle").addEventListener("change", e => {
+        document.getElementById("ts-custom-dates").style.display = e.target.value === "custom" ? "grid" : "none";
+        renderTimesheetTable();
+      });
+      ["ts-company", "ts-dept", "ts-mobile", "ts-start", "ts-end"].forEach(id => document.getElementById(id).addEventListener("input", renderTimesheetTable));
+      document.getElementById("btn-print-now").addEventListener("click", () => window.print());
+
+      document.getElementById("btn-dl-ts-html").addEventListener("click", () => {
+        const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Timesheet</title><style>body{font-family:Arial,sans-serif;padding:20px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #000;padding:6px;text-align:center;font-size:12px}th{background:#e2e8f0}</style></head><body><h2 style="text-align:center">${document.getElementById("ts-head-company").textContent}</h2><p>${document.getElementById("ts-head-month").textContent} | ${document.getElementById("ts-head-dept").textContent} | ${document.getElementById("ts-head-mobile").textContent}</p><table><thead><tr><th>SL NO</th><th>Date</th><th>Name</th><th>Time in</th><th>Time out</th><th>Total hour</th><th>Signature</th></tr></thead><tbody>${document.getElementById("ts-tbody").innerHTML}</tbody></table><p style="margin-top:16px">Name: ${state.profile.name || "Worker"} &nbsp;&nbsp; Signature: ___________ &nbsp;&nbsp; Date: ___________</p><p style="font-size:11px;color:#555">Generated by DutyFlow Pro</p></body></html>`;
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+        a.download = `DutyFlowPro_Timesheet_${todayISO()}.html`;
+        a.click();
+        showToast("Timesheet HTML downloaded!", "emerald");
+      });
+
+      document.getElementById("btn-dl-ts-csv").addEventListener("click", () => {
+        const [start, end] = getTimesheetRange();
+        const rows = [
+          ["Company", document.getElementById("ts-company").value || ""],
+          ["Department", document.getElementById("ts-dept").value || ""],
+          ["SL NO", "Date", "Name", "Time in", "Time out", "Total hour"]
+        ];
+        let sl = 1;
+        for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+          const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+          const rec = state.dutiesByDate[iso];
+          rows.push([sl++, iso, rec ? state.profile.name : "", rec?.inTime || "", rec?.outTime || "", rec ? (rec.status === "Off Day" ? "OFF" : (rec.hours || 0) + (rec.otHours || 0)) : ""]);
+        }
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n")], { type: "text/csv" }));
+        a.download = `DutyFlowPro_Timesheet_${todayISO()}.csv`;
+        a.click();
+        showToast("Timesheet CSV downloaded!", "emerald");
+      });
+
+      // Profile & Backup
+      document.getElementById("btn-edit-profile").addEventListener("click", () => { populateSignup(); showScreen("screen-signup"); });
+      document.getElementById("prof-lang-switch").addEventListener("change", e => { state.profile.lang = e.target.value; saveState(); applyLanguage(state.profile.lang); renderAll(); });
+      document.getElementById("prof-voice-lang").addEventListener("change", e => { state.profile.voiceLang = e.target.value; saveState(); showToast("Voice language updated!", "emerald"); });
+      document.getElementById("btn-save-company").addEventListener("click", () => {
+        state.profile.companyName = document.getElementById("prof-company").value.trim();
+        state.profile.jobTitle = document.getElementById("prof-title").value.trim();
+        saveState();
+        showToast("Settings saved!", "emerald");
+      });
+      document.getElementById("profile-photo-input").addEventListener("change", e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const img = new Image(), reader = new FileReader();
+        reader.onload = ev => {
+          img.onload = () => {
+            const c = document.createElement("canvas"); c.width = 200; c.height = 200;
+            const s = Math.min(img.width, img.height);
+            c.getContext("2d").drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 200, 200);
+            state.profile.photoDataUrl = c.toDataURL("image/jpeg", 0.78);
+            saveState();
+            renderAvatars();
+            showToast("Photo updated!", "emerald");
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = "";
+      });
+
+      document.getElementById("btn-export-json").addEventListener("click", () => {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+        a.download = `DutyFlowPro_${state.accountId || "Backup"}_${todayISO()}.json`;
+        a.click();
+        showToast("JSON exported!", "emerald");
+      });
+      document.getElementById("btn-export-csv").addEventListener("click", () => {
+        const rows = [["Type", "Date", "Category/Status", "AmountWork", "AmountHome"]];
+        Object.values(state.dutiesByDate).forEach(d => rows.push(["Duty", d.date, d.status, calcDutyGross(d).toFixed(2), ""]));
+        state.expenses.forEach(e => rows.push(["Expense", e.date, e.category, e.amount, ""]));
+        state.remittances.forEach(r => rows.push(["MainSavings", r.date, "SentHome", ((r.homeAmount || 0) / (r.lockedRate || 1)).toFixed(2), r.homeAmount]));
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv" }));
+        a.download = `DutyFlowPro_${todayISO()}.csv`;
+        a.click();
+        showToast("CSV exported!", "emerald");
+      });
+
+      function handleImportJSON(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const inc = JSON.parse(reader.result);
+            state.dutiesByDate = { ...state.dutiesByDate, ...(inc.dutiesByDate || {}) };
+            const mergeById = (a, b) => {
+              const m = new Map((a || []).map(x => [x.id, x]));
+              (b || []).forEach(x => { if (x?.id) m.set(x.id, x); });
+              return Array.from(m.values());
+            };
+            state.expenses = mergeById(state.expenses, inc.expenses);
+            state.remittances = mergeById(state.remittances, inc.remittances);
+            if (!state.signedUp && inc.profile) {
+              state.signedUp = true;
+              state.accountId = inc.accountId || state.accountId;
+              state.recoveryKey = inc.recoveryKey || state.recoveryKey;
+              state.profile = { ...state.profile, ...inc.profile };
+            }
+            saveState();
+            applyLanguage(state.profile.lang);
+            showScreen("screen-app");
+            switchTab("board", false);
+            showToast("Backup merged!", "emerald");
+          } catch {
+            showToast("Invalid JSON backup.", "rose");
+          }
+        };
+        reader.readAsText(file);
+      }
+      document.getElementById("input-import-json").addEventListener("change", e => { handleImportJSON(e.target.files?.[0]); e.target.value = ""; });
+      document.getElementById("recover-json-input").addEventListener("change", e => { handleImportJSON(e.target.files?.[0]); e.target.value = ""; });
+
+      document.getElementById("btn-reset-data").addEventListener("click", () => {
+        openConfirm("Reset Data", "Erase local data and start fresh?", () => {
+          localStorage.removeItem(STORAGE_KEY);
+          state = JSON.parse(JSON.stringify(defaultState));
+          populateSignup();
+          showScreen("screen-signup");
+          showToast("Reset complete.", "cyan");
+        }, "Reset");
+      });
+
+      // Boot + 1.8s rAF Splash
+      populateSignup();
+      updateVoiceStatus("Ready");
+      (function runSplash() {
+        const overlay = document.getElementById("screen-loading");
+        const fill = document.getElementById("loading-bar-fill");
+        const pct = document.getElementById("loading-pct");
+        let start = null;
+        function tick(ts) {
+          if (!start) start = ts;
+          const p = Math.min((ts - start) / 1800, 1);
+          fill.style.width = `${p * 100}%`;
+          pct.textContent = `${Math.round(p * 100)}%`;
+          if (p < 1) {
+            requestAnimationFrame(tick);
+          } else {
+            if (state.signedUp) {
+              showScreen("screen-app");
+              document.getElementById("remit-rate").value = state.profile.fxRate;
+              try { history.pushState({ tab: "board" }, "", ""); } catch {}
+              renderAll();
+            } else {
+              showScreen("screen-signup");
+            }
+            overlay.classList.add("fade-out");
+            setTimeout(() => overlay.classList.add("hidden-overlay"), 360);
+          }
+        }
+        requestAnimationFrame(tick);
+      })();
+    })();
   </script>
 </body>
 </html>
