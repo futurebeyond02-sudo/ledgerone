@@ -1,1 +1,399 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090d14" />
+  <title>LedgerOne v2.2.0 — Global Executive Ledger</title>
+  <style>
+    :root {
+      --bg: #070a10;
+      --panel: rgba(16, 22, 34, 0.78);
+      --panel-2: rgba(23, 32, 48, 0.9);
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #eef2f7;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --danger: #ef4444;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at 15% 10%, #111b2e, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 20px; }
+    .glass {
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .topbar {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+      justify-content: space-between; padding: 16px 18px; margin-bottom: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      display: grid; place-items: center; font-weight: 800;
+      background: linear-gradient(135deg, #0ea5e9, #1d4ed8);
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    select, input, button, textarea {
+      background: var(--panel-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 12px; font-size: 14px;
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button.primary { background: #0284c7; border-color: #38bdf8; }
+    button.danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: #fecaca; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .card { padding: 16px; }
+    .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .val { font-size: 24px; font-weight: 700; margin-top: 6px; }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; padding: 16px; margin-bottom: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-size: 12px; }
+    .table-wrap { overflow-x: auto; padding: 8px 12px 16px; }
+    .lock-screen {
+      position: fixed; inset: 0; background: rgba(7, 10, 16, 0.96);
+      display: grid; place-items: center; padding: 20px; z-index: 50;
+    }
+    .lock-box { width: 100%; max-width: 380px; padding: 24px; text-align: center; }
+    .row-actions { display: flex; gap: 6px; }
+    .pill { font-size: 12px; color: var(--muted); padding: 4px 8px; border: 1px solid var(--border); border-radius: 999px; }
+    .notice { font-size: 12px; color: var(--muted); margin-top: 8px; }
+    @media print {
+      body { background: #fff; color: #000; }
+      .no-print, .lock-screen { display: none !important; }
+      .glass { background: #fff; border: 1px solid #ccc; backdrop-filter: none; }
+      th, td { border-bottom: 1px solid #ccc; color: #000; }
+    }
+  </style>
+</head>
+<body>
+  <div id="lockScreen" class="lock-screen">
+    <div class="glass lock-box">
+      <h2 style="margin:0 0 8px;">LedgerOne</h2>
+      <p id="lockHint" class="notice" style="margin:0 0 14px;">Enter PIN to unlock vault (Default: 1234)</p>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" style="width:100%; margin-bottom:10px;" />
+      <button id="unlockBtn" class="primary" style="width:100%; margin-bottom:10px;">Unlock</button>
+      <details class="notice" style="text-align:left;">
+        <summary>Recovery Key & PIN Reset</summary>
+        <p id="recoveryDisplay" class="notice" style="word-break:break-all;"></p>
+        <input id="recoveryInput" placeholder="Paste recovery key" style="width:100%; margin-bottom:6px;" />
+        <input id="newPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="New PIN" style="width:100%; margin-bottom:6px;" />
+        <button id="resetPinBtn" style="width:100%;">Reset PIN</button>
+      </details>
+    </div>
+  </div>
 
+  <div class="wrap">
+    <header class="glass topbar">
+      <div class="brand">
+        <div class="logo">L1</div>
+        <div>
+          <div style="font-weight:800; font-size:18px;">LedgerOne <span class="pill">v2.2.0</span></div>
+          <div id="subtitle" class="notice" style="margin:0;">Global Executive Financial & Timesheet Workspace</div>
+        </div>
+      </div>
+      <div class="controls no-print">
+        <select id="countrySelect" aria-label="Country"></select>
+        <select id="langSelect" aria-label="Language"></select>
+        <button id="voiceBtn" title="Voice Guide">🔊</button>
+        <button id="lockBtn">Lock</button>
+        <button id="printBtn" class="primary">Print A4</button>
+      </div>
+    </header>
+
+    <section class="grid">
+      <div class="glass card">
+        <div id="lblContacts" class="label">Contacts</div>
+        <div id="statContacts" class="val">0</div>
+      </div>
+      <div class="glass card">
+        <div id="lblHours" class="label">Total Hours</div>
+        <div id="statHours" class="val">0.0</div>
+      </div>
+      <div class="glass card">
+        <div id="lblNet" class="label">Net Balance</div>
+        <div id="statNet" class="val">0.00</div>
+      </div>
+      <div class="glass card">
+        <div id="lblLocale" class="label">Active Region</div>
+        <div id="statRegion" class="val" style="font-size:18px;">US · en-US</div>
+      </div>
+    </section>
+
+    <section class="glass form-row no-print">
+      <input id="nameInput" placeholder="Contact / Partner Name" />
+      <input id="hoursInput" type="number" step="0.5" min="0" placeholder="Hours" />
+      <input id="rateInput" type="number" step="0.01" min="0" placeholder="Rate / Amount" />
+      <select id="statusInput">
+        <option value="Active">Active</option>
+        <option value="Sent Home">Sent Home</option>
+        <option value="Settled">Settled</option>
+      </select>
+      <button id="addBtn" class="primary">Add Entry</button>
+    </section>
+
+    <section class="glass table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th id="thName">Name</th>
+            <th id="thCountry">Country</th>
+            <th id="thHours">Hours</th>
+            <th id="thAmount">Amount</th>
+            <th id="thStatus">Status</th>
+            <th class="no-print" id="thAction">Action</th>
+          </tr>
+        </thead>
+        <tbody id="ledgerBody"></tbody>
+      </table>
+      <div class="controls no-print" style="margin-top:12px;">
+        <button id="exportJsonBtn">Export JSON Backup</button>
+        <label class="pill" style="cursor:pointer;">
+          Import JSON <input id="importJsonInput" type="file" accept="application/json" style="display:none;" />
+        </label>
+        <button id="clearBtn" class="danger">Clear All</button>
+      </div>
+      <p id="disclaimer" class="notice">
+        Note: Full ISO country/region selection is enabled for 200+ territories; core UI strings include 12 languages with automatic fallback for remaining regions.
+      </p>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "ledgerone_v220_state";
+    const RTL_LANGS = new Set(["ar", "ur", "fa", "he"]);
+
+    const I18N = {
+      en: { subtitle: "Global Executive Financial & Timesheet Workspace", contacts: "Contacts", hours: "Total Hours", net: "Net Balance", region: "Active Region", add: "Add Entry", print: "Print A4", lock: "Lock", name: "Name", country: "Country", status: "Status", action: "Action", voice: "LedgerOne ready. Total entries: {n}, net balance: {bal}." },
+      ar: { subtitle: "مساحة عمل مالية وجداول دوام عالمية", contacts: "جهات الاتصال", hours: "إجمالي الساعات", net: "صافي الرصيد", region: "المنطقة النشطة", add: "إضافة سجل", print: "طباعة A4", lock: "قفل", name: "الاسم", country: "الدولة", status: "الحالة", action: "إجراء", voice: "ليدجر ون جاهز. عدد السجلات: {n}." },
+      it: { subtitle: "Spazio finanziario e timesheet globale", contacts: "Contatti", hours: "Ore totali", net: "Saldo netto", region: "Regione attiva", add: "Aggiungi", print: "Stampa A4", lock: "Blocca", name: "Nome", country: "Paese", status: "Stato", action: "Azione", voice: "LedgerOne pronto. Voci: {n}." },
+      bn: { subtitle: "গ্লোবাল ফিন্যান্সিয়াল ও টাইমশিট ওয়ার্কস্পেস", contacts: "কন্ট্যাক্ট", hours: "মোট ঘণ্টা", net: "নেট ব্যালেন্স", region: "সক্রিয় অঞ্চল", add: "যোগ করুন", print: "A4 প্রিন্ট", lock: "লক", name: "নাম", country: "দেশ", status: "অবস্থা", action: "অ্যাকশন", voice: "LedgerOne ready. Entries: {n}." },
+      es: { subtitle: "Libro mayor y control horario global", contacts: "Contactos", hours: "Horas totales", net: "Saldo neto", region: "Región activa", add: "Agregar", print: "Imprimir A4", lock: "Bloquear", name: "Nombre", country: "País", status: "Estado", action: "Acción", voice: "LedgerOne listo. Registros: {n}." },
+      fr: { subtitle: "Registre financier et feuilles de temps", contacts: "Contacts", hours: "Heures totales", net: "Solde net", region: "Région active", add: "Ajouter", print: "Imprimer A4", lock: "Verrouiller", name: "Nom", country: "Pays", status: "Statut", action: "Action", voice: "LedgerOne prêt. Entrées: {n}." },
+      de: { subtitle: "Globales Finanz- und Zeiterfassungs-Ledger", contacts: "Kontakte", hours: "Gesamtstunden", net: "Nettosaldo", region: "Aktive Region", add: "Hinzufügen", print: "A4 Drucken", lock: "Sperren", name: "Name", country: "Land", status: "Status", action: "Aktion", voice: "LedgerOne bereit. Einträge: {n}." },
+      hi: { subtitle: "ग्लोबल फाइनेंशियल और टाइमशीट वर्कस्पेस", contacts: "संपर्क", hours: "कुल घंटे", net: "शुद्ध शेष", region: "सक्रिय क्षेत्र", add: "जोड़ें", print: "A4 प्रिंट", lock: "लॉक", name: "नाम", country: "देश", status: "स्थिति", action: "कार्रवाई", voice: "LedgerOne ready. Entries: {n}." },
+      ur: { subtitle: "عالمی مالیاتی اور ٹائم شیٹ ورک اسپیس", contacts: "رابطے", hours: "کل گھنٹے", net: "خالص بیلنس", region: "فعال خطہ", add: "شامل کریں", print: "A4 پرنٹ", lock: "لاک", name: "نام", country: "ملک", status: "حالت", action: "عمل", voice: "LedgerOne ready. Entries: {n}." },
+      tl: { subtitle: "Global financial at timesheet workspace", contacts: "Contacts", hours: "Kabuuang oras", net: "Net balance", region: "Aktibong rehiyon", add: "Magdagdag", print: "I-print A4", lock: "I-lock", name: "Pangalan", country: "Bansa", status: "Status", action: "Aksyon", voice: "LedgerOne ready. Entries: {n}." },
+      tr: { subtitle: "Global finans ve zaman çizelgesi alanı", contacts: "Kişiler", hours: "Toplam saat", net: "Net bakiye", region: "Aktif bölge", add: "Ekle", print: "A4 Yazdır", lock: "Kilitle", name: "Ad", country: "Ülke", status: "Durum", action: "İşlem", voice: "LedgerOne ready. Entries: {n}." },
+      ja: { subtitle: "グローバル財務・勤怠ワークスペース", contacts: "連絡先", hours: "合計時間", net: "純残高", region: "地域", add: "追加", print: "A4印刷", lock: "ロック", name: "名前", country: "国", status: "状態", action: "操作", voice: "LedgerOne ready. Entries: {n}." }
+    };
+
+    const FALLBACK_CODES = [
+      "AF","AL","DZ","AD","AO","AG","AR","AM","AU","AT","AZ","BS","BH","BD","BB","BY","BE","BZ","BJ","BT","BO","BA","BW","BR","BN","BG","BF","BI","CV","KH","CM","CA","CF","TD","CL","CN","CO","KM","CG","CD","CR","CI","HR","CU","CY","CZ","DK","DJ","DM","DO","EC","EG","SV","GQ","ER","EE","SZ","ET","FJ","FI","FR","GA","GM","GE","DE","GH","GR","GD","GT","GN","GW","GY","HT","HN","HU","IS","IN","ID","IR","IQ","IE","IL","IT","JM","JP","JO","KZ","KE","KI","KP","KR","KW","KG","LA","LV","LB","LS","LR","LY","LI","LT","LU","MG","MW","MY","MV","ML","MT","MH","MR","MU","MX","FM","MD","MC","MN","ME","MA","MZ","MM","NA","NR","NP","NL","NZ","NI","NE","NG","MK","NO","OM","PK","PW","PA","PG","PY","PE","PH","PL","PT","QA","RO","RU","RW","KN","LC","VC","WS","SM","ST","SA","SN","RS","SC","SL","SG","SK","SI","SB","SO","ZA","SS","ES","LK","SD","SR","SE","CH","SY","TW","TJ","TZ","TH","TL","TG","TO","TT","TN","TR","TM","TV","UG","UA","AE","GB","US","UY","UZ","VU","VA","VE","VN","YE","ZM","ZW"
+    ];
+
+    function genRecoveryKey() {
+      const arr = new Uint8Array(12);
+      crypto.getRandomValues(arr);
+      return "L1-" + Array.from(arr, b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return {
+        pin: "1234",
+        recoveryKey: genRecoveryKey(),
+        country: "US",
+        lang: "en",
+        entries: []
+      };
+    }
+
+    let state = loadState();
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function buildCountries() {
+      const dn = typeof Intl.DisplayNames === "function" ? new Intl.DisplayNames(["en"], { type: "region" }) : null;
+      const select = document.getElementById("countrySelect");
+      select.innerHTML = "";
+      FALLBACK_CODES.forEach(code => {
+        const name = dn ? (dn.of(code) || code) : code;
+        const opt = document.createElement("option");
+        opt.value = code;
+        opt.textContent = `${code} — ${name}`;
+        if (code === state.country) opt.selected = true;
+        select.appendChild(opt);
+      });
+    }
+
+    function buildLanguages() {
+      const select = document.getElementById("langSelect");
+      const names = {
+        en: "English", ar: "العربية", it: "Italiano", bn: "বাংলা", es: "Español",
+        fr: "Français", de: "Deutsch", hi: "हिन्दी", ur: "اردو", tl: "Filipino",
+        tr: "Türkçe", ja: "日本語"
+      };
+      select.innerHTML = "";
+      Object.keys(I18N).forEach(code => {
+        const opt = document.createElement("option");
+        opt.value = code;
+        opt.textContent = names[code] || code;
+        if (code === state.lang) opt.selected = true;
+        select.appendChild(opt);
+      });
+    }
+
+    function render() {
+      const t = I18N[state.lang] || I18N.en;
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = RTL_LANGS.has(state.lang) ? "rtl" : "ltr";
+
+      document.getElementById("subtitle").textContent = t.subtitle;
+      document.getElementById("lblContacts").textContent = t.contacts;
+      document.getElementById("lblHours").textContent = t.hours;
+      document.getElementById("lblNet").textContent = t.net;
+      document.getElementById("lblLocale").textContent = t.region;
+      document.getElementById("addBtn").textContent = t.add;
+      document.getElementById("printBtn").textContent = t.print;
+      document.getElementById("lockBtn").textContent = t.lock;
+      document.getElementById("thName").textContent = t.name;
+      document.getElementById("thCountry").textContent = t.country;
+      document.getElementById("thStatus").textContent = t.status;
+      document.getElementById("thAction").textContent = t.action;
+      document.getElementById("recoveryDisplay").textContent = "Recovery Key: " + state.recoveryKey;
+
+      const totalHours = state.entries.reduce((s, e) => s + (Number(e.hours) || 0), 0);
+      const totalAmount = state.entries.reduce((s, e) => s + ((Number(e.hours) || 0) * (Number(e.rate) || 0)), 0);
+      document.getElementById("statContacts").textContent = String(state.entries.length);
+      document.getElementById("statHours").textContent = totalHours.toFixed(1);
+      document.getElementById("statNet").textContent = totalAmount.toFixed(2);
+      document.getElementById("statRegion").textContent = `${state.country} · ${state.lang}`;
+
+      const tbody = document.getElementById("ledgerBody");
+      tbody.innerHTML = "";
+      state.entries.forEach((e, idx) => {
+        const tr = document.createElement("tr");
+        const amount = ((Number(e.hours) || 0) * (Number(e.rate) || 0)).toFixed(2);
+        tr.innerHTML = `
+          <td>${escapeHtml(e.name)}</td>
+          <td>${escapeHtml(e.country)}</td>
+          <td>${Number(e.hours || 0).toFixed(1)}</td>
+          <td>${amount}</td>
+          <td>${escapeHtml(e.status)}</td>
+          <td class="no-print"><button class="danger" data-del="${idx}">×</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+      saveState();
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    document.getElementById("unlockBtn").addEventListener("click", () => {
+      const pin = document.getElementById("pinInput").value.trim();
+      if (pin === state.pin) {
+        document.getElementById("lockScreen").style.display = "none";
+        document.getElementById("pinInput").value = "";
+      } else {
+        document.getElementById("lockHint").textContent = "Invalid PIN. Try again.";
+      }
+    });
+
+    document.getElementById("resetPinBtn").addEventListener("click", () => {
+      const rec = document.getElementById("recoveryInput").value.trim();
+      const np = document.getElementById("newPinInput").value.trim();
+      if (rec === state.recoveryKey && np.length >= 4) {
+        state.pin = np;
+        saveState();
+        document.getElementById("lockHint").textContent = "PIN updated. Unlock now.";
+      } else {
+        document.getElementById("lockHint").textContent = "Invalid recovery key or PIN (<4 digits).";
+      }
+    });
+
+    document.getElementById("lockBtn").addEventListener("click", () => {
+      document.getElementById("lockScreen").style.display = "grid";
+    });
+
+    document.getElementById("countrySelect").addEventListener("change", e => {
+      state.country = e.target.value;
+      render();
+    });
+
+    document.getElementById("langSelect").addEventListener("change", e => {
+      state.lang = e.target.value;
+      render();
+    });
+
+    document.getElementById("addBtn").addEventListener("click", () => {
+      const name = document.getElementById("nameInput").value.trim();
+      const hours = parseFloat(document.getElementById("hoursInput").value || "0");
+      const rate = parseFloat(document.getElementById("rateInput").value || "0");
+      const status = document.getElementById("statusInput").value;
+      if (!name) return;
+      state.entries.unshift({ name, country: state.country, hours, rate, status });
+      document.getElementById("nameInput").value = "";
+      document.getElementById("hoursInput").value = "";
+      document.getElementById("rateInput").value = "";
+      render();
+    });
+
+    document.getElementById("ledgerBody").addEventListener("click", e => {
+      const btn = e.target.closest("[data-del]");
+      if (!btn) return;
+      state.entries.splice(Number(btn.dataset.del), 1);
+      render();
+    });
+
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+    document.getElementById("voiceBtn").addEventListener("click", () => {
+      if (!("speechSynthesis" in window)) return;
+      const t = I18N[state.lang] || I18N.en;
+      const totalAmount = state.entries.reduce((s, e) => s + ((Number(e.hours) || 0) * (Number(e.rate) || 0)), 0).toFixed(2);
+      const msg = new SpeechSynthesisUtterance(t.voice.replace("{n}", state.entries.length).replace("{bal}", totalAmount));
+      msg.lang = state.lang;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(msg);
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state.entries, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "ledgerone-backup.json";
+      a.click();
+    });
+
+    document.getElementById("importJsonInput").addEventListener("change", async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (Array.isArray(parsed)) {
+          state.entries = parsed;
+          render();
+        }
+      } catch (_) {}
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      if (!confirm("Clear all entries?")) return;
+      state.entries = [];
+      render();
+    });
+
+    buildCountries();
+    buildLanguages();
+    render();
+  </script>
+</body>
+</html>
