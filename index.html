@@ -1,492 +1,289 @@
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0a1418" />
-  <title>DutyFlow Pro</title>
+  <meta name="description" content="100% offline-first global shift, payroll, expense, timesheet, and remittance tracker." />
+  <title>DutyFlow Pro — Shift, Payroll & Remittance Tracker</title>
   <style>
     :root {
-      --bg-obsidian: #0a1418;
-      --bg-surface: rgba(15, 30, 36, 0.84);
-      --bg-input: rgba(7, 15, 19, 0.94);
-      --border-glass: rgba(148, 163, 184, 0.16);
-      --border-cyan: rgba(0, 229, 255, 0.38);
-      --text-primary: #f8fafc;
-      --text-secondary: #94a3b8;
-      --cyan: #00e5ff;
+      --bg-obsidian: #03070b;
+      --bg-surface: rgba(11, 24, 32, 0.90);
+      --bg-input: rgba(4, 12, 18, 0.96);
+      --border-glass: rgba(148, 163, 184, 0.24);
+      --border-cyan: rgba(0, 240, 255, 0.58);
+      --border-gold: rgba(251, 191, 36, 0.58);
+      --text-primary: #ffffff;
+      --text-secondary: #cbd5e1;
+      --cyan: #00f0ff;
+      --neon-green: #00ff9d;
+      --gold: #fbbf24;
       --emerald: #10b981;
-      --emerald-soft: rgba(16, 185, 129, 0.15);
-      --emerald-border: rgba(16, 185, 129, 0.42);
+      --emerald-soft: rgba(0, 255, 157, 0.16);
+      --emerald-border: rgba(0, 255, 157, 0.56);
       --rose: #f43f5e;
-      --rose-soft: rgba(244, 63, 94, 0.15);
-      --rose-border: rgba(244, 63, 94, 0.40);
+      --rose-soft: rgba(244, 63, 94, 0.18);
+      --rose-border: rgba(244, 63, 94, 0.55);
       --amber: #f59e0b;
-      --amber-soft: rgba(245, 158, 11, 0.15);
-      --amber-border: rgba(245, 158, 11, 0.40);
-      --radius-xl: 20px;
-      --radius-lg: 16px;
-      --radius-md: 12px;
+      --amber-soft: rgba(251, 191, 36, 0.18);
+      --amber-border: rgba(251, 191, 36, 0.56);
+      --radius-xl: 24px;
+      --radius-lg: 20px;
+      --radius-md: 15px;
       --radius-pill: 999px;
-      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      --shadow-card: 0 18px 44px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
-
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
     html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
+      margin: 0; padding: 0; min-height: 100%;
       background-color: var(--bg-obsidian);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(0, 240, 255, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 88% 16%, rgba(0, 255, 157, 0.17) 0%, transparent 42%),
+        radial-gradient(circle at 50% 92%, rgba(251, 191, 36, 0.12) 0%, transparent 48%);
+      background-attachment: fixed;
       color: var(--text-primary);
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      font-size: 15px;
-      line-height: 1.4;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+      font-size: 16px;
       overflow-x: hidden;
     }
-
-    body {
-      background-image:
-        radial-gradient(circle at 14% 6%, rgba(0, 229, 255, 0.16) 0%, transparent 42%),
-        radial-gradient(circle at 86% 20%, rgba(16, 185, 129, 0.11) 0%, transparent 38%);
-      background-attachment: fixed;
-    }
-
-    button, input, select, textarea { font-family: inherit; color: inherit; }
-    button { cursor: pointer; border: none; background: none; padding: 0; }
-
     .app-shell {
-      width: 100%;
-      max-width: 480px;
-      min-height: 100vh;
-      margin: 0 auto;
-      position: relative;
-      display: flex;
-      flex-direction: column;
+      width: 100%; max-width: 100%; min-height: 100dvh; margin: 0 auto;
+      padding: 14px 14px 116px; position: relative;
     }
+    @media (min-width: 768px) {
+      .app-shell { padding: 20px 28px 124px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    }
+    .rtl { direction: rtl; }
+    .screen { display: none !important; }
+    .screen.active { display: block !important; }
+    .tab-panel { display: none !important; }
+    .tab-panel.active { display: flex !important; flex-direction: column; }
+    .stack-sm { display: flex; flex-direction: column; gap: 10px; }
+    .stack-md { display: flex; flex-direction: column; gap: 14px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .row-center { display: flex; align-items: center; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 520px) { .grid-3 { grid-template-columns: 1fr; } }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .text-xs { font-size: 13px; line-height: 1.4; }
+    .text-sm { font-size: 15px; line-height: 1.45; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .text-muted { color: var(--text-secondary); }
+    .text-cyan { color: var(--cyan); }
+    .text-emerald { color: var(--neon-green); }
+    .text-rose { color: #fda4af; }
 
     .glass-card {
       background: var(--bg-surface);
-      backdrop-filter: blur(18px);
-      border: 1px solid var(--border-glass);
-      border-radius: var(--radius-xl);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1.5px solid var(--border-glass); border-radius: var(--radius-lg);
       box-shadow: var(--shadow-card);
     }
     .glass-card-cyan { border-color: var(--border-cyan); }
-    .glass-card-emerald { border-color: var(--emerald-border); }
+    .glass-card-gold { border-color: var(--border-gold); box-shadow: 0 16px 40px rgba(0,0,0,0.62), 0 0 28px rgba(251,191,36,0.16); }
+    .savings-glow-card {
+      background: linear-gradient(155deg, rgba(0, 255, 157, 0.18), rgba(7, 26, 26, 0.94));
+      border-color: rgba(0, 255, 157, 0.65);
+      box-shadow: 0 0 32px rgba(0, 255, 157, 0.22), inset 0 1px 0 rgba(167, 243, 208, 0.28);
+    }
 
     .field-group { display: flex; flex-direction: column; gap: 6px; }
-    .field-label-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .field-label { font-size: 12px; font-weight: 600; color: #cbd5e1; }
-
-    .voice-btn {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: rgba(0, 229, 255, 0.15);
-      border: 1px solid rgba(0, 229, 255, 0.48);
-      color: var(--cyan);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      font-size: 12px;
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
-    }
-    .voice-btn:active, .voice-btn.speaking {
-      transform: scale(0.92);
-      box-shadow: 0 0 14px rgba(0, 229, 255, 0.8);
-      background: rgba(0, 229, 255, 0.28);
-    }
-
-    .input-wrap { position: relative; display: flex; align-items: center; }
-    .input-unit { position: absolute; right: 12px; font-size: 11px; font-weight: 700; color: var(--cyan); pointer-events: none; }
+    .field-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .field-label { font-size: 13px; font-weight: 800; color: var(--text-secondary); }
     .df-input {
-      width: 100%;
-      background: var(--bg-input);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      border-radius: var(--radius-md);
-      color: var(--text-primary);
-      font-size: 15px;
-      padding: 11px 12px;
-      outline: none;
+      width: 100%; background: var(--bg-input); color: var(--text-primary);
+      border: 1.5px solid var(--border-glass); border-radius: var(--radius-md);
+      padding: 13px 14px; font-size: 16px; outline: none; min-height: 48px;
     }
-    .df-input.has-unit { padding-right: 72px; }
-    .df-input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.18); }
-    .df-input option { background: #0f1e24; color: #f8fafc; }
+    .df-input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0,240,255,0.2); }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .df-input.has-unit { padding-right: 78px; }
+    .input-unit { position: absolute; right: 14px; font-size: 13px; font-weight: 800; color: var(--cyan); pointer-events: none; }
 
     .btn-primary {
-      width: 100%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 13px 16px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #22e3ff 0%, #06b6d4 100%);
-      color: #04151c;
-      font-size: 14px;
-      font-weight: 800;
+      width: 100%; border: 0; border-radius: var(--radius-md); padding: 15px 18px; min-height: 52px;
+      font-size: 16px; font-weight: 900; cursor: pointer;
+      background: linear-gradient(135deg, #00f0ff 0%, #00ff9d 100%);
+      color: #031318; box-shadow: 0 10px 28px rgba(0, 240, 255, 0.3);
     }
     .btn-soft {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: 700;
-      border: 1px solid var(--border-glass);
-      background: rgba(15, 30, 36, 0.92);
-      color: #e2e8f0;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border-radius: var(--radius-md); padding: 12px 14px; min-height: 48px; font-size: 14px; font-weight: 800;
+      border: 1.5px solid var(--border-glass); background: rgba(15, 29, 36, 0.9); color: var(--text-primary); cursor: pointer;
     }
-    .btn-emerald { background: var(--emerald-soft); border-color: var(--emerald-border); color: #6ee7b7; }
-    .btn-rose { background: var(--rose-soft); border-color: var(--rose-border); color: #fda4af; }
-    .btn-amber { background: var(--amber-soft); border-color: var(--amber-border); color: #fcd34d; }
-    .btn-cyan-soft { background: rgba(0, 229, 255, 0.12); border-color: rgba(0, 229, 255, 0.40); color: #67e8f9; }
+    .btn-cyan-soft { background: rgba(0, 240, 255, 0.16); border-color: var(--border-cyan); color: #67e8f9; }
+    .btn-emerald { background: var(--emerald-soft); border-color: var(--emerald-border); color: #34d399; }
+    .btn-rose { background: var(--rose-soft); border-color: var(--rose-border); color: #fecdd3; }
+    .btn-amber { background: var(--amber-soft); border-color: var(--amber-border); color: #fde68a; }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .row-center { display: flex; align-items: center; gap: 8px; }
-    .stack-sm { display: flex; flex-direction: column; gap: 10px; }
-    .stack-md { display: flex; flex-direction: column; gap: 14px; }
-    .text-xs { font-size: 11px; }
-    .text-sm { font-size: 13px; }
-    .text-muted { color: var(--text-secondary); }
-    .text-cyan { color: var(--cyan); }
-    .text-emerald { color: #34d399; }
-    .text-rose { color: #fb7185; }
-    .font-bold { font-weight: 700; }
-    .font-extrabold { font-weight: 800; }
-    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .rtl { direction: rtl; }
-
-    /* Centered 1.8s Splash Screen */
-    #screen-loading {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      background-color: #0a1418;
-      padding: 24px;
-      transition: opacity 0.35s ease;
-    }
-    #screen-loading.fade-out { opacity: 0; pointer-events: none; }
-    #screen-loading.hidden-overlay { display: none !important; }
-    .splash-logo-wrap { position: relative; margin-bottom: 18px; display: flex; align-items: center; justify-content: center; }
-    .splash-glow { position: absolute; width: 120px; height: 120px; border-radius: 50%; background: rgba(0, 229, 255, 0.28); filter: blur(32px); }
-    .progress-track { width: 240px; height: 8px; border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.10); overflow: hidden; }
-    .progress-fill { height: 100%; width: 0%; border-radius: var(--radius-pill); background: linear-gradient(90deg, #00e5ff, #06b6d4, #10b981); }
-
-    .screen { display: none; }
-    .screen.active { display: block; }
-    .tab-panel { display: none; padding: 0 14px; }
-    .tab-panel.active { display: block; }
-
-    .app-header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(10, 20, 24, 0.92);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
-    }
-    .back-btn-header {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: rgba(0, 229, 255, 0.15);
-      border: 1px solid rgba(0, 229, 255, 0.48);
-      color: #67e8f9;
-      font-size: 16px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .fx-badge {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 5px 9px;
-      border-radius: var(--radius-pill);
-      background: rgba(0, 229, 255, 0.10);
-      border: 1px solid rgba(0, 229, 255, 0.34);
-      color: #67e8f9;
-      white-space: nowrap;
-    }
-    .month-bar { padding: 12px 14px 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .month-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: rgba(15, 30, 36, 0.92);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      color: #e2e8f0;
-      font-size: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .segmented-2, .segmented-3 {
-      display: grid;
-      background: rgba(7, 15, 19, 0.92);
-      border: 1px solid rgba(148, 163, 184, 0.20);
-      border-radius: 12px;
-      padding: 4px;
-      gap: 4px;
-    }
-    .segmented-2 { grid-template-columns: repeat(2, 1fr); }
+    .segmented-2, .segmented-3 { display: grid; gap: 8px; background: rgba(4,12,18,0.92); padding: 6px; border-radius: var(--radius-md); border: 1.5px solid var(--border-glass); }
+    .segmented-2 { grid-template-columns: 1fr 1fr; }
     .segmented-3 { grid-template-columns: repeat(3, 1fr); }
-    .seg-btn { padding: 9px 6px; border-radius: 9px; font-size: 12px; font-weight: 700; color: #94a3b8; }
-    .seg-btn.active { background: var(--cyan); color: #04151c; }
+    .seg-btn { border: 0; background: transparent; color: var(--text-secondary); padding: 11px 10px; min-height: 44px; border-radius: 11px; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .seg-btn.active { background: linear-gradient(135deg, rgba(0,240,255,0.28), rgba(0,255,157,0.2)); color: #fff; border: 1.5px solid var(--border-cyan); }
 
-    .kpi-card { padding: 13px; border-radius: 18px; display: flex; flex-direction: column; gap: 4px; }
-    .kpi-value { font-size: 19px; font-weight: 800; color: #fff; margin-top: 2px; }
-    .kpi-home { font-size: 11px; font-weight: 600; }
-    .kpi-sub { font-size: 10px; color: #94a3b8; }
-
-    .savings-glow-card {
-      background: linear-gradient(155deg, rgba(16, 185, 129, 0.18), rgba(10, 26, 24, 0.92));
-      border-color: rgba(52, 211, 153, 0.65);
-      box-shadow: 0 0 24px rgba(16, 185, 129, 0.22), inset 0 1px 0 rgba(167, 243, 208, 0.25);
+    .voice-btn {
+      width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--border-cyan);
+      background: rgba(0,240,255,0.16); color: #67e8f9; font-size: 15px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
+    .voice-btn.speaking { box-shadow: 0 0 0 7px rgba(0,255,157,0.25); border-color: var(--neon-green); color: var(--neon-green); }
 
-    .stepper-row { display: flex; align-items: center; gap: 6px; }
-    .stepper-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      background: rgba(0, 229, 255, 0.12);
-      border: 1px solid rgba(0, 229, 255, 0.36);
-      color: #67e8f9;
-      font-size: 18px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+    .fx-custom-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 10px 12px; border-radius: 12px; background: rgba(251,191,36,0.12);
+      border: 1px dashed rgba(251,191,36,0.55); font-size: 13px; color: #fde68a;
     }
+    .fx-badge { padding: 7px 13px; border-radius: var(--radius-pill); background: rgba(0,240,255,0.16); border: 1.5px solid var(--border-cyan); color: #67e8f9; font-size: 13px; font-weight: 800; }
+    .back-btn-header { width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid var(--border-glass); background: rgba(15,29,36,0.95); color: #fff; font-size: 19px; cursor: pointer; }
+    .app-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .month-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: var(--radius-md); background: rgba(10,22,29,0.88); border: 1.5px solid var(--border-glass); margin-bottom: 14px; }
+    .month-btn { width: 42px; height: 42px; border-radius: 12px; border: 1.5px solid var(--border-glass); background: rgba(5,13,18,0.95); color: #fff; font-size: 22px; cursor: pointer; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 560px) { .kpi-grid { grid-template-columns: 1fr; } }
+    .kpi-card { padding: 20px; display: flex; flex-direction: column; gap: 8px; min-height: 132px; }
+    .kpi-value { font-size: clamp(26px, 4.2vw, 34px); font-weight: 900; letter-spacing: -0.01em; line-height: 1.15; }
+    .kpi-home { font-size: 16px; font-weight: 800; }
+    .kpi-sub { font-size: 14px; color: var(--text-secondary); font-weight: 700; }
 
     .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
     .cal-cell {
-      aspect-ratio: 1 / 1.05;
-      border-radius: 10px;
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      background: rgba(7, 15, 19, 0.85);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 2px;
-      font-size: 11px;
-      font-weight: 700;
-      color: #cbd5e1;
+      min-height: 54px; border-radius: 12px; border: 1.5px solid var(--border-glass);
+      background: rgba(5,13,18,0.9); color: var(--text-primary);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 800; cursor: pointer; padding: 4px 2px;
     }
-    .cal-cell.is-selected { border-color: var(--cyan); box-shadow: 0 0 10px rgba(0, 229, 255, 0.45); }
-    .cal-cell.status-worked { background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.48); color: #6ee7b7; }
-    .cal-cell.status-off { background: rgba(100, 116, 139, 0.24); border-color: rgba(148, 163, 184, 0.40); }
-    .cal-cell.status-leave { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.48); color: #fcd34d; }
-    .cal-cell.status-unpaid { background: rgba(244, 63, 94, 0.16); border-color: rgba(244, 63, 94, 0.44); color: #fda4af; }
-    .cal-cell .cal-sub { font-size: 9px; }
+    .cal-sub { font-size: 10px; font-weight: 800; opacity: 0.95; }
+    .cal-cell.status-worked { border-color: rgba(0,255,157,0.65); background: rgba(0,255,157,0.16); color: #a7f3d0; }
+    .cal-cell.status-off { border-color: rgba(251,191,36,0.65); background: rgba(251,191,36,0.16); color: #fde68a; }
+    .cal-cell.status-unpaid { border-color: rgba(244,63,94,0.65); background: rgba(244,63,94,0.18); color: #fecdd3; }
+    .cal-cell.status-leave { border-color: rgba(0,240,255,0.65); background: rgba(0,240,255,0.16); color: #bae6fd; }
+    .cal-cell.is-selected { outline: 3px solid var(--cyan); }
 
-    .pill-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
-    .cat-pill {
-      padding: 7px 11px;
-      border-radius: var(--radius-pill);
-      font-size: 11px;
-      font-weight: 600;
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      background: rgba(15, 30, 36, 0.85);
-      color: #cbd5e1;
-    }
-    .cat-pill.active { border-color: var(--cyan); background: rgba(0, 229, 255, 0.16); color: #67e8f9; }
+    .stepper-row { display: flex; align-items: center; gap: 8px; }
+    .stepper-btn { width: 46px; height: 46px; border-radius: 12px; border: 1.5px solid var(--border-cyan); background: rgba(0,240,255,0.18); color: #67e8f9; font-size: 22px; font-weight: 900; cursor: pointer; flex-shrink: 0; }
+    .badge { padding: 4px 10px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 800; }
+    .list-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 14px; border-radius: var(--radius-md); background: rgba(5,13,18,0.88); border: 1.5px solid var(--border-glass); }
+    .pill-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+    .cat-pill { border: 1.5px solid var(--border-glass); background: rgba(5,13,18,0.9); color: var(--text-secondary); padding: 9px 14px; border-radius: var(--radius-pill); font-size: 13px; font-weight: 800; cursor: pointer; }
+    .cat-pill.active { border-color: var(--rose-border); background: var(--rose-soft); color: #fecdd3; }
 
-    .list-item {
-      padding: 11px 12px;
-      border-radius: 14px;
-      background: rgba(7, 15, 19, 0.84);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .badge { display: inline-block; padding: 2px 7px; border-radius: var(--radius-pill); font-size: 10px; font-weight: 700; }
+    .avatar-lg { width: 76px; height: 76px; border-radius: 50%; overflow: hidden; border: 2.5px solid var(--cyan); background: rgba(5,13,18,0.95); display: flex; align-items: center; justify-content: center; }
+    .avatar-lg img { width: 100%; height: 100%; object-fit: cover; }
+    .cred-box { padding: 12px 14px; border-radius: var(--radius-md); background: rgba(5,13,18,0.94); border: 1.5px dashed var(--border-gold); }
+    .spacer-bottom { height: 28px; }
 
-    /* Elevated Center Profile Tab */
+    /* Big, High-Contrast 5-Tab Bottom Bar */
     .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 480px;
-      background: rgba(10, 20, 24, 0.96);
-      backdrop-filter: blur(20px);
-      border-top: 1px solid rgba(148, 163, 184, 0.16);
-      z-index: 60;
-      padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px));
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      align-items: end;
+      position: fixed; left: 8px; right: 8px; bottom: 8px;
+      width: auto; max-width: 100%; height: 78px; padding: 0 8px;
+      display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
+      background: rgba(5, 14, 21, 0.97); backdrop-filter: blur(20px);
+      border: 1.5px solid var(--border-cyan); border-radius: 24px; z-index: 40;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.75);
     }
-    .nav-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      font-size: 10px;
-      font-weight: 600;
-      color: #64748b;
-      padding: 4px 2px;
-    }
-    .nav-btn.active { color: var(--cyan); }
-    .nav-profile-btn { display: flex; flex-direction: column; align-items: center; margin-top: -28px; }
-    .nav-profile-ring {
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      background: linear-gradient(145deg, #13313d, #0a181e);
-      border: 2px solid var(--cyan);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--cyan);
-      overflow: hidden;
-      box-shadow: 0 0 18px rgba(0, 229, 255, 0.35);
-    }
-    .nav-profile-label { font-size: 10px; font-weight: 700; margin-top: 4px; color: #cbd5e1; }
-    .nav-profile-btn.active .nav-profile-label { color: var(--cyan); }
-    .avatar-lg {
-      width: 66px;
-      height: 66px;
-      border-radius: 50%;
-      border: 2px solid var(--cyan);
-      background: #0f1e24;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      color: var(--cyan);
-    }
-    .avatar-lg img, .nav-profile-ring img { width: 100%; height: 100%; object-fit: cover; }
+    @media (min-width: 768px) { .bottom-nav { left: 28px; right: 28px; height: 84px; } }
+    .nav-btn { background: transparent; border: 0; color: var(--text-secondary); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: 800; cursor: pointer; width: 100%; height: 100%; touch-action: manipulation; }
+    .nav-btn span:first-child { font-size: 22px; line-height: 1; }
+    .nav-btn > *, .nav-profile-btn > * { pointer-events: none; }
+    .nav-btn.active { color: var(--cyan); text-shadow: 0 0 12px rgba(0,240,255,0.45); }
+    .nav-profile-btn { position: relative; background: transparent; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transform: translateY(-12px); }
+    .nav-profile-ring { width: 56px; height: 56px; border-radius: 50%; overflow: hidden; border: 2.5px solid var(--neon-green); background: #071319; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 24px rgba(0,255,157,0.48); }
+    .nav-profile-ring img { width: 100%; height: 100%; object-fit: cover; }
+    .nav-profile-label { font-size: 12px; font-weight: 900; color: var(--neon-green); margin-top: 3px; }
 
-    /* Toast & Voice Feedback Banner */
-    #toast {
-      position: fixed;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-140%);
-      z-index: 10000;
-      width: min(92vw, 410px);
-      opacity: 0;
-      pointer-events: none;
-      transition: transform 0.24s ease, opacity 0.24s ease;
+    /* Big Futuristic Full-Screen Splash */
+    #screen-loading {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      width: 100vw; height: 100dvh; min-height: 100vh;
+      z-index: 9999;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(0,240,255,0.22) 0%, transparent 55%),
+        radial-gradient(circle at 50% 75%, rgba(0,255,157,0.14) 0%, transparent 55%),
+        #03070b;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 28px; text-align: center; transition: opacity 0.35s ease;
     }
-    #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
-    #toast-inner {
-      padding: 12px 14px;
-      border-radius: 14px;
-      text-align: center;
-      font-size: 13px;
-      font-weight: 600;
-      background: rgba(15, 30, 36, 0.97);
-      border: 1px solid var(--border-cyan);
+    #screen-loading.fade-out { opacity: 0; pointer-events: none; }
+    #screen-loading.hidden-overlay { display: none; }
+    .splash-logo-wrap { position: relative; display: flex; align-items: center; justify-content: center; margin-bottom: 22px; }
+    .splash-ring {
+      position: absolute; width: 210px; height: 210px; border-radius: 50%;
+      border: 2px solid rgba(0,240,255,0.35);
+      box-shadow: 0 0 48px rgba(0,240,255,0.24), inset 0 0 36px rgba(0,255,157,0.14);
     }
+    .splash-glow { position: absolute; width: 240px; height: 240px; border-radius: 50%; background: radial-gradient(circle, rgba(0,240,255,0.38) 0%, rgba(0,255,157,0.18) 55%, transparent 75%); filter: blur(30px); }
+    .progress-track { width: min(88vw, 460px); height: 16px; border-radius: 999px; overflow: hidden; border: 1.5px solid rgba(0,240,255,0.45); background: rgba(255,255,255,0.08); box-shadow: 0 0 24px rgba(0,240,255,0.16); }
+    .progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #00f0ff, #00ff9d, #fbbf24); box-shadow: 0 0 22px rgba(0,255,157,0.75); }
 
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 300;
-      background: rgba(5, 10, 12, 0.86);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      overflow-y: auto;
-    }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,0.82); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; padding: 14px; }
     .modal-backdrop.open { display: flex; }
-    .modal-box { width: 100%; max-width: 450px; padding: 18px; max-height: 92vh; overflow-y: auto; }
-    .cred-box {
-      background: rgba(0, 229, 255, 0.08);
-      border: 1px dashed rgba(0, 229, 255, 0.52);
-      border-radius: 14px;
-      padding: 12px;
-      text-align: center;
-    }
+    .modal-box { width: 100%; max-width: 620px; max-height: 92dvh; overflow-y: auto; padding: 18px; }
 
-    /* Rialto Reference Timesheet Styling */
-    .ts-print-header { background: #fff; color: #0f172a; padding: 10px 12px 6px; border: 1px solid #1e293b; border-bottom: none; }
-    .ts-meta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-size: 11px; font-weight: 700; margin-top: 6px; }
-    .ts-table-wrap { overflow-x: auto; border: 1px solid #1e293b; background: #fff; color: #0f172a; }
-    .ts-table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
-    .ts-table th, .ts-table td { border: 1px solid #334155; padding: 4px 5px; text-align: center; white-space: nowrap; }
-    .ts-table th { background: #e2e8f0; color: #0f172a; font-weight: 800; }
-    .ts-sign-footer {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-size: 11px;
-      font-weight: 700;
-      margin-top: 8px;
-      background: #fff;
-      color: #0f172a;
-      padding: 8px 10px;
-      border: 1px solid #1e293b;
-    }
-    .ts-app-badge { text-align: center; font-size: 10px; color: #94a3b8; margin-top: 4px; }
-    .spacer-bottom { height: 96px; }
+    .ts-print-header { background: #fff; color: #0f172a; padding: 12px 14px; border-radius: 12px 12px 0 0; border: 1px solid #cbd5e1; }
+    .ts-meta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 12px; margin-top: 8px; font-weight: 700; }
+    .ts-table-wrap { overflow-x: auto; background: #fff; color: #0f172a; border: 1px solid #cbd5e1; border-top: 0; }
+    .ts-table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: center; }
+    .ts-table th, .ts-table td { border: 1px solid #cbd5e1; padding: 6px; }
+    .ts-table th { background: #e2e8f0; font-weight: 800; }
+    .ts-sign-footer { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: #fff; color: #0f172a; padding: 12px 14px; font-size: 12px; font-weight: 700; border: 1px solid #cbd5e1; border-top: 0; border-radius: 0 0 12px 12px; }
+    .ts-app-badge { text-align: center; font-size: 12px; color: var(--text-secondary); margin-top: 6px; }
+
+    #toast { position: fixed; top: 16px; left: 50%; transform: translate(-50%, -24px); z-index: 120; opacity: 0; pointer-events: none; transition: all 0.25s ease; max-width: min(94vw, 520px); }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+    #toast-inner { padding: 12px 18px; border-radius: 999px; background: rgba(5,15,22,0.98); border: 1.5px solid var(--border-cyan); font-size: 14px; font-weight: 800; box-shadow: 0 12px 30px rgba(0,0,0,0.65); }
 
     @media print {
-      body { background: #fff !important; color: #000 !important; }
-      #app-root, #screen-loading, #toast, .bottom-nav, #modal-confirm, #modal-creds, #modal-ocr, .no-print, .ts-app-badge { display: none !important; }
-      #modal-timesheet { position: static !important; display: block !important; background: #fff !important; padding: 0 !important; }
-      #modal-timesheet .modal-box { max-width: 100% !important; max-height: none !important; box-shadow: none !important; border: none !important; background: #fff !important; color: #000 !important; padding: 0 !important; }
-      .ts-print-header, .ts-table-wrap, .ts-sign-footer { border-color: #000 !important; color: #000 !important; }
-      .ts-table th, .ts-table td { border: 1px solid #000 !important; color: #000 !important; }
+      @page { size: A4 portrait; margin: 10mm; }
+      html, body { background: #fff !important; color: #0f172a !important; }
+      #app-root, #screen-loading, #toast, .no-print { display: none !important; }
+      .modal-backdrop.open { display: block !important; position: static !important; background: #fff !important; padding: 0 !important; }
+      .modal-box { max-width: 100% !important; max-height: none !important; box-shadow: none !important; border: 0 !important; background: #fff !important; padding: 0 !important; }
+      .ts-print-header, .ts-table-wrap, .ts-sign-footer { background: #fff !important; color: #0f172a !important; border-color: #334155 !important; }
+      .ts-table th, .ts-table td { padding: 3px 4px !important; font-size: 9.5px !important; }
+    }
+
+    :focus-visible { outline: 2.5px solid var(--cyan); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
     }
   </style>
 </head>
 <body>
   <div id="toast"><div id="toast-inner">Ready</div></div>
 
-  <!-- 1.8s Centered Splash Screen -->
+  <!-- Futuristic Full-Screen Splash -->
   <section id="screen-loading" aria-label="Loading DutyFlow Pro">
     <div class="splash-logo-wrap">
       <div class="splash-glow"></div>
-      <svg width="82" height="82" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <div class="splash-ring"></div>
+      <svg width="144" height="144" viewBox="0 0 64 64" fill="none" aria-hidden="true">
         <path d="M32 6L54 19L32 32L10 19L32 6Z" fill="url(#dfGrad)" />
-        <path d="M10 30L32 43L54 30" stroke="#00e5ff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="M10 41L32 54L54 41" stroke="#06b6d4" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M10 30L32 43L54 30" stroke="#00f0ff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M10 41L32 54L54 41" stroke="#00ff9d" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
         <defs>
           <linearGradient id="dfGrad" x1="10" y1="6" x2="54" y2="32" gradientUnits="userSpaceOnUse">
-            <stop stop-color="#67e8f9" />
-            <stop offset="1" stop-color="#06b6d4" />
+            <stop stop-color="#00f0ff" />
+            <stop offset="1" stop-color="#00ff9d" />
           </linearGradient>
         </defs>
       </svg>
     </div>
-    <h1 style="margin:0 0 6px;font-size:28px;font-weight:800;color:#fff;">DutyFlow Pro</h1>
-    <p style="margin:0 0 24px;font-size:12px;color:#94a3b8;">Global Shift, Payroll &amp; Remittance Tracker</p>
+    <h1 style="margin:0 0 8px;font-size:clamp(34px,7vw,52px);font-weight:900;letter-spacing:0.02em;color:#fff;">DutyFlow Pro</h1>
+    <p style="margin:0 0 28px;font-size:clamp(15px,3vw,20px);color:#cbd5e1;font-weight:600;">Global Shift, Payroll &amp; Remittance Tracker</p>
     <div class="progress-track"><div id="loading-bar-fill" class="progress-fill"></div></div>
-    <p id="loading-pct" style="margin:12px 0 0;font-size:12px;font-weight:700;letter-spacing:0.1em;color:#67e8f9;">0%</p>
+    <p id="loading-pct" style="margin:14px 0 0;font-size:20px;font-weight:900;letter-spacing:0.12em;color:#00ff9d;">0%</p>
   </section>
 
   <div id="app-root" class="app-shell">
     <!-- Privacy-First Sign-Up & Recovery -->
-    <section id="screen-signup" class="screen" style="padding:18px 14px 36px;">
+    <section id="screen-signup" class="screen">
       <div class="row-between" style="margin-bottom:12px;">
         <button id="btn-signup-back" type="button" class="back-btn-header" style="visibility:hidden;" aria-label="Back">←</button>
         <div class="row-center">
@@ -494,7 +291,7 @@
         </div>
         <button type="button" class="voice-btn" data-voice-key="welcome" title="Voice Guide">🔊</button>
       </div>
-      <p class="text-xs text-muted" style="text-align:center;margin:0 0 12px;" data-i18n="privacySubtitle">No phone or email required • 100% Offline Private</p>
+      <p class="text-sm text-cyan font-bold" style="text-align:center;margin:0 0 14px;" data-i18n="privacySubtitle">No phone or email required • 100% Offline Private</p>
 
       <div class="segmented-2" style="margin-bottom:14px;">
         <button type="button" id="btn-auth-create" class="seg-btn active" data-i18n="createAccount">Create New Account</button>
@@ -515,12 +312,7 @@
               <label for="su-lang" class="field-label" data-i18n="language">UI Language</label>
               <button type="button" class="voice-btn" data-voice-key="language" aria-label="Listen">🔊</button>
             </div>
-            <select id="su-lang" class="df-input">
-              <option value="en">English</option>
-              <option value="bn">বাংলা</option>
-              <option value="ar">العربية</option>
-              <option value="hi">हिन्दी</option>
-            </select>
+            <select id="su-lang" class="df-input"></select>
           </div>
         </div>
 
@@ -555,15 +347,21 @@
               <label for="su-fx-rate" class="field-label" data-i18n="exchangeRate">Exchange Rate</label>
               <button type="button" class="voice-btn" data-voice-key="exchangeRate" aria-label="Listen">🔊</button>
             </div>
-            <input id="su-fx-rate" type="number" step="any" inputmode="decimal" value="33" class="df-input font-bold" />
-            <span id="fx-helper" class="text-xs text-cyan">1 AED = 33 BDT</span>
+            <input id="su-fx-rate" type="number" min="0.0001" step="any" inputmode="decimal" value="33" class="df-input font-bold" />
+            <div class="fx-custom-bar">
+              <span id="fx-helper" class="font-bold" style="color:#fde68a;">1 AED = 33 BDT</span>
+              <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-weight:700;">
+                <input id="su-fx-manual" type="checkbox" />
+                <span>Custom Rate Lock</span>
+              </label>
+            </div>
           </div>
           <div class="field-group">
             <div class="field-label-row">
               <label for="su-default-hrs" class="field-label" data-i18n="defaultHours">Default Hours</label>
               <button type="button" class="voice-btn" data-voice-key="defaultHours" aria-label="Listen">🔊</button>
             </div>
-            <input id="su-default-hrs" type="number" step="any" inputmode="decimal" value="10" class="df-input font-bold" />
+            <input id="su-default-hrs" type="number" min="0" max="24" step="any" inputmode="decimal" value="10" class="df-input font-bold" />
           </div>
         </div>
 
@@ -650,7 +448,7 @@
 
       <!-- TAB 1: BOARD -->
       <div id="tab-board" class="tab-panel active stack-md">
-        <div class="grid-2">
+        <div class="kpi-grid">
           <div class="glass-card kpi-card" style="border-color:var(--border-cyan);">
             <div class="row-between">
               <span class="text-xs font-bold text-muted" data-i18n="todaysDuty">Today's Duty</span>
@@ -699,7 +497,7 @@
                 <span class="text-xs font-bold text-muted" data-i18n="netBalance">Net Balance</span>
                 <button type="button" class="voice-btn" data-voice-key="netBalance" style="width:20px;height:20px;font-size:10px;">🔊</button>
               </div>
-              <div class="text-xs text-muted">Income − Expense − Advance</div>
+              <div class="text-xs text-muted">Income − Expense − Advance − Fees</div>
             </div>
             <div style="text-align:right;">
               <div id="board-net-work" style="font-size:18px;font-weight:800;color:#67e8f9;">AED 0</div>
@@ -783,13 +581,16 @@
                 </div>
                 <div class="stepper-row">
                   <button type="button" id="btn-hr-minus" class="stepper-btn">−</button>
-                  <input id="duty-hours" type="number" step="any" inputmode="decimal" class="df-input font-extrabold" style="text-align:center;" />
+                  <input id="duty-hours" type="number" min="0" max="24" step="any" inputmode="decimal" class="df-input font-extrabold" style="text-align:center;" />
                   <button type="button" id="btn-hr-plus" class="stepper-btn">+</button>
                 </div>
               </div>
               <div class="field-group">
                 <span class="field-label" data-i18n="otHours">OT Hours</span>
-                <input id="duty-ot" type="number" step="any" inputmode="decimal" value="0" class="df-input font-bold" />
+                <div class="row-center" style="gap:6px;">
+                  <input id="duty-ot" type="number" min="0" max="24" step="any" inputmode="decimal" value="0" class="df-input font-bold" />
+                  <button type="button" id="btn-auto-hrs" class="btn-soft btn-amber" style="padding:10px;white-space:nowrap;" title="Auto hours from In/Out">Auto</button>
+                </div>
               </div>
             </div>
             <div class="grid-3">
@@ -832,12 +633,7 @@
 
           <div class="grid-2" style="margin-top:12px;">
             <button id="btn-edit-profile" type="button" class="btn-soft btn-cyan-soft" data-i18n="editContract">Edit Contract</button>
-            <select id="prof-lang-switch" class="df-input" style="padding:8px 10px;font-size:12px;font-weight:700;">
-              <option value="en">UI: English</option>
-              <option value="bn">UI: বাংলা</option>
-              <option value="ar">UI: العربية</option>
-              <option value="hi">UI: हिन्दी</option>
-            </select>
+            <select id="prof-lang-switch" class="df-input" style="padding:8px 10px;font-size:12px;font-weight:700;"></select>
           </div>
         </div>
 
@@ -847,7 +643,7 @@
             <button type="button" class="voice-btn" data-voice-key="welcome" aria-label="Test Voice">🔊</button>
           </div>
           <div id="voice-status-box" class="text-xs text-cyan" style="padding:8px 10px;border-radius:10px;background:rgba(0,229,255,0.08);border:1px solid rgba(0,229,255,0.25);">
-            Voice Engine: Ready • Multi-source fallback active
+            Voice Engine: Ready • Local speech fallback active
           </div>
           <div class="grid-2">
             <input id="prof-company" type="text" placeholder="Company Name (Optional)" class="df-input" />
@@ -855,29 +651,7 @@
           </div>
           <div class="row-between">
             <span class="text-xs text-muted">Voice Guide Language</span>
-            <select id="prof-voice-lang" class="df-input" style="width:165px;padding:6px 8px;font-size:12px;">
-              <option value="bn-BD">বাংলা (Bangla)</option>
-              <option value="en-US">English</option>
-              <option value="hi-IN">हिन्दी (Hindi)</option>
-              <option value="ur-PK">اردو (Urdu)</option>
-              <option value="ne-NP">नेपाली (Nepali)</option>
-              <option value="fil-PH">Tagalog</option>
-              <option value="ar-SA">العربية (Arabic)</option>
-              <option value="ms-MY">Bahasa Melayu</option>
-              <option value="id-ID">Bahasa Indonesia</option>
-              <option value="th-TH">ไทย</option>
-              <option value="vi-VN">Tiếng Việt</option>
-              <option value="zh-CN">中文</option>
-              <option value="ja-JP">日本語</option>
-              <option value="ko-KR">한국어</option>
-              <option value="fr-FR">Français</option>
-              <option value="de-DE">Deutsch</option>
-              <option value="es-ES">Español</option>
-              <option value="it-IT">Italiano</option>
-              <option value="pt-PT">Português</option>
-              <option value="ru-RU">Русский</option>
-              <option value="tr-TR">Türkçe</option>
-            </select>
+            <select id="prof-voice-lang" class="df-input" style="width:190px;padding:6px 8px;font-size:12px;"></select>
           </div>
           <div class="grid-2">
             <button id="btn-test-voice" type="button" class="btn-soft btn-cyan-soft">🔊 Test Voice Guide</button>
@@ -902,7 +676,7 @@
               <span id="life-remit-work" class="text-xs text-muted">≈ 0</span>
             </div>
             <div class="list-item" style="flex-direction:column;gap:2px;border-color:var(--rose-border);">
-              <span class="text-xs text-muted">Expense + Advance</span>
+              <span class="text-xs text-muted">Expense + Advance + Fees</span>
               <span id="life-expense" class="text-sm font-extrabold text-rose">0</span>
             </div>
           </div>
@@ -1034,7 +808,24 @@
         <input id="ocr-out" type="time" value="20:00" class="df-input" style="font-size:12px;" />
         <input id="ocr-hrs" type="number" step="any" value="10" class="df-input font-bold" style="font-size:12px;" />
       </div>
-      <button id="btn-apply-ocr" type="button" class="btn-primary">Apply Range to Calendar</button>
+      <div class="field-group">
+        <span class="field-label">Off Days in Photo (যে তারিখগুলোতে OFF লেখা, কমা দিয়ে লিখুন)</span>
+        <input id="ocr-off-dates" type="text" placeholder="e.g. 2026-12-04, 2026-12-11 or 4, 11, 18" class="df-input" style="font-size:12px;" />
+      </div>
+      <div class="field-group">
+        <span class="field-label">Weekly Off Day (সাপ্তাহিক ছুটি — ঐচ্ছিক)</span>
+        <select id="ocr-off-weekday" class="df-input" style="font-size:12px;">
+          <option value="-1">None (শুধু উপরের তারিখগুলো OFF)</option>
+          <option value="0">Sunday (রবিবার)</option>
+          <option value="1">Monday (সোমবার)</option>
+          <option value="2">Tuesday (মঙ্গলবার)</option>
+          <option value="3">Wednesday (বুধবার)</option>
+          <option value="4">Thursday (বৃহস্পতিবার)</option>
+          <option value="5">Friday (শুক্রবার)</option>
+          <option value="6">Saturday (শনিবার)</option>
+        </select>
+      </div>
+      <button id="btn-apply-ocr" type="button" class="btn-primary">Apply Range (Respecting Off Days)</button>
     </div>
   </div>
 
@@ -1051,6 +842,8 @@
           <select id="ts-cycle" class="df-input" style="font-size:12px;">
             <option value="20to20">20th to 20th (21/11–20/12)</option>
             <option value="month">Calendar Month (1–30/31)</option>
+            <option value="15to15">15th to 15th (16–15)</option>
+            <option value="25to25">25th to 25th (26–25)</option>
             <option value="custom">Custom Date Range</option>
           </select>
         </div>
@@ -1064,7 +857,7 @@
         </div>
         <div class="grid-3">
           <button id="btn-print-now" type="button" class="btn-primary" style="padding:9px;font-size:12px;">🖨 Print</button>
-          <button id="btn-dl-ts-html" type="button" class="btn-soft btn-cyan-soft" style="padding:9px;font-size:12px;">⬇ HTML</button>
+          <button id="btn-dl-ts-html" type="button" class="btn-soft btn-cyan-soft" style="padding:9px;font-size:12px;">📄 Paper/PDF</button>
           <button id="btn-dl-ts-csv" type="button" class="btn-soft btn-emerald" style="padding:9px;font-size:12px;">⬇ CSV</button>
         </div>
       </div>
@@ -1096,6 +889,19 @@
     </div>
   </div>
 
+  <!-- Quick Custom FX Rate Modal -->
+  <div id="modal-fx" class="modal-backdrop">
+    <div class="glass-card glass-card-gold modal-box stack-sm" style="max-width:360px;">
+      <div class="row-between">
+        <h3 style="margin:0;font-size:15px;font-weight:800;color:#fde68a;">Custom Exchange Rate</h3>
+        <button id="btn-close-fx" type="button" class="btn-soft btn-rose" style="padding:4px 10px;">Close</button>
+      </div>
+      <p class="text-xs text-muted" style="margin:0;">Set your personal rate (e.g. 1 AED = 33 or 100). Locked automatically.</p>
+      <input id="quick-fx-input" type="number" step="any" inputmode="decimal" class="df-input font-extrabold" style="font-size:18px;" />
+      <button id="btn-save-quick-fx" type="button" class="btn-primary">Apply Rate</button>
+    </div>
+  </div>
+
   <!-- Confirm Modal -->
   <div id="modal-confirm" class="modal-backdrop">
     <div class="glass-card glass-card-cyan modal-box stack-sm" style="max-width:340px;text-align:center;">
@@ -1112,43 +918,117 @@
     (function () {
       "use strict";
 
-      const STORAGE_KEY = "dutyflow_pro_single_v1";
-      const CURRENCIES = ["AED", "SAR", "QAR", "KWD", "OMR", "BHD", "USD", "EUR", "GBP", "MYR", "SGD", "BDT", "INR", "PKR", "PHP", "NPR", "EGP"];
+      const STORAGE_KEY = "dutyflow_pro_single_v2";
+      // Approximate base rates per 1 USD (used for instant offline auto-sync when switching countries/currencies)
+      const USD_RATES = {
+        USD: 1, AED: 3.6725, SAR: 3.75, QAR: 3.64, KWD: 0.307, OMR: 0.385, BHD: 0.376,
+        EUR: 0.92, GBP: 0.79, CHF: 0.88, CAD: 1.38, AUD: 1.52, NZD: 1.65,
+        BDT: 120, INR: 84, PKR: 278, NPR: 134, LKR: 295, MVR: 15.4, BTN: 84, AFN: 70,
+        PHP: 58, MYR: 4.45, SGD: 1.34, IDR: 15800, THB: 34.5, VND: 25300, KHR: 4060, LAK: 21800, MMK: 2100, BND: 1.34,
+        CNY: 7.25, HKD: 7.78, TWD: 32.3, JPY: 154, KRW: 1380, MNT: 3400, MOP: 8.01,
+        EGP: 49, MAD: 9.9, DZD: 134, TND: 3.1, LYD: 4.85, SDG: 600, JOD: 0.709, LBP: 89500, SYP: 13000, IQD: 1310, IRR: 42000, YER: 250, ILS: 3.7, TRY: 34.5,
+        RUB: 98, UAH: 41.3, BYN: 3.28, KZT: 490, UZS: 12800, TJS: 10.6, TMT: 3.5, KGS: 86, AZN: 1.7, GEL: 2.72, AMD: 388,
+        PLN: 4.0, CZK: 23.3, HUF: 375, RON: 4.58, BGN: 1.8, RSD: 108, ALL: 91, MKD: 56.5, BAM: 1.8, MDL: 17.8, ISK: 138, NOK: 10.9, SEK: 10.7, DKK: 6.87,
+        NGN: 1650, GHS: 16, KES: 129, TZS: 2700, UGX: 3680, ETB: 120, ZAR: 17.8, ZMW: 26.5, ZWG: 25, BWP: 13.4, NAD: 17.8, MUR: 46, SCR: 13.7, MGA: 4600, MWK: 1730, RWF: 1360, XOF: 603, XAF: 603,
+        BRL: 5.75, ARS: 990, CLP: 960, COP: 4350, PEN: 3.78, MXN: 20, UYU: 42, PYG: 7750, BOB: 6.9, VES: 45, GTQ: 7.72, HNL: 25, NIO: 36.8, CRC: 515, PAB: 1, DOP: 60, JMD: 158, TTD: 6.78, BSD: 1, BBD: 2, XCD: 2.7, HTG: 131, CUP: 24, GYD: 209, SRD: 35, BZD: 2,
+        FJD: 2.25, PGK: 3.95, SBD: 8.4, VUV: 120, WST: 2.75, TOP: 2.35, XPF: 110, ANG: 1.79, AWG: 1.79, BMD: 1, KYD: 0.83, GIP: 0.79, FKP: 0.79, SHP: 0.79, SSP: 1300, SOS: 571, DJF: 178, ERN: 15, MRU: 39.7, GMD: 70, GNF: 8600, SLL: 22.5, LRD: 193, CVE: 101, STN: 22.6, AOA: 900, CDF: 2850, BIF: 2900, MZN: 63.8, KMF: 452
+      };
+
+      // 249 ISO 3166-1 Countries & Territories (Code, Name, Currency, Voice Locale, UI Lang Code)
       const COUNTRIES = [
-        { code: "BD", name: "Bangladesh", home: "BDT", voice: "bn-BD", ui: "en" },
-        { code: "IN", name: "India", home: "INR", voice: "hi-IN", ui: "hi" },
-        { code: "PK", name: "Pakistan", home: "PKR", voice: "ur-PK", ui: "en" },
-        { code: "NP", name: "Nepal", home: "NPR", voice: "ne-NP", ui: "en" },
-        { code: "PH", name: "Philippines", home: "PHP", voice: "fil-PH", ui: "en" },
-        { code: "EG", name: "Egypt", home: "EGP", voice: "ar-EG", ui: "ar" },
-        { code: "AE", name: "UAE", home: "AED", voice: "ar-AE", ui: "en" },
-        { code: "SA", name: "Saudi Arabia", home: "SAR", voice: "ar-SA", ui: "ar" },
-        { code: "QA", name: "Qatar", home: "QAR", voice: "ar-QA", ui: "en" },
-        { code: "KW", name: "Kuwait", home: "KWD", voice: "ar-KW", ui: "en" },
-        { code: "OM", name: "Oman", home: "OMR", voice: "ar-OM", ui: "en" },
-        { code: "BH", name: "Bahrain", home: "BHD", voice: "ar-BH", ui: "en" },
-        { code: "MY", name: "Malaysia", home: "MYR", voice: "ms-MY", ui: "en" },
-        { code: "SG", name: "Singapore", home: "SGD", voice: "en-SG", ui: "en" },
-        { code: "ID", name: "Indonesia", home: "USD", voice: "id-ID", ui: "en" },
-        { code: "TH", name: "Thailand", home: "USD", voice: "th-TH", ui: "en" },
-        { code: "VN", name: "Vietnam", home: "USD", voice: "vi-VN", ui: "en" },
-        { code: "CN", name: "China", home: "USD", voice: "zh-CN", ui: "en" },
-        { code: "JP", name: "Japan", home: "USD", voice: "ja-JP", ui: "en" },
-        { code: "KR", name: "South Korea", home: "USD", voice: "ko-KR", ui: "en" },
-        { code: "FR", name: "France", home: "EUR", voice: "fr-FR", ui: "en" },
-        { code: "DE", name: "Germany", home: "EUR", voice: "de-DE", ui: "en" },
-        { code: "GB", name: "United Kingdom", home: "GBP", voice: "en-GB", ui: "en" },
-        { code: "US", name: "United States", home: "USD", voice: "en-US", ui: "en" },
-        { code: "OT", name: "Other Country", home: "USD", voice: "en-US", ui: "en" }
-      ];
-      const LOCALES = { en: "en-US", bn: "bn-BD", ar: "ar-AE", hi: "hi-IN" };
+        ["AF","Afghanistan","AFN","fa-AF","en"],["AX","Åland Islands","EUR","sv-AX","en"],["AL","Albania","ALL","sq-AL","en"],
+        ["DZ","Algeria","DZD","ar-DZ","ar"],["AS","American Samoa","USD","en-AS","en"],["AD","Andorra","EUR","ca-AD","en"],
+        ["AO","Angola","AOA","pt-AO","en"],["AI","Anguilla","XCD","en-AI","en"],["AQ","Antarctica","USD","en-US","en"],
+        ["AG","Antigua and Barbuda","XCD","en-AG","en"],["AR","Argentina","ARS","es-AR","en"],["AM","Armenia","AMD","hy-AM","en"],
+        ["AW","Aruba","AWG","nl-AW","en"],["AU","Australia","AUD","en-AU","en"],["AT","Austria","EUR","de-AT","en"],
+        ["AZ","Azerbaijan","AZN","az-AZ","en"],["BS","Bahamas","BSD","en-BS","en"],["BH","Bahrain","BHD","ar-BH","ar"],
+        ["BD","Bangladesh","BDT","bn-BD","bn"],["BB","Barbados","BBD","en-BB","en"],["BY","Belarus","BYN","be-BY","en"],
+        ["BE","Belgium","EUR","fr-BE","en"],["BZ","Belize","BZD","en-BZ","en"],["BJ","Benin","XOF","fr-BJ","en"],
+        ["BM","Bermuda","BMD","en-BM","en"],["BT","Bhutan","BTN","dz-BT","en"],["BO","Bolivia","BOB","es-BO","en"],
+        ["BQ","Bonaire, Sint Eustatius and Saba","USD","nl-BQ","en"],["BA","Bosnia and Herzegovina","BAM","bs-BA","en"],["BW","Botswana","BWP","en-BW","en"],
+        ["BV","Bouvet Island","NOK","nb-BV","en"],["BR","Brazil","BRL","pt-BR","en"],["IO","British Indian Ocean Territory","USD","en-IO","en"],
+        ["BN","Brunei Darussalam","BND","ms-BN","en"],["BG","Bulgaria","BGN","bg-BG","en"],["BF","Burkina Faso","XOF","fr-BF","en"],
+        ["BI","Burundi","BIF","fr-BI","en"],["CV","Cabo Verde","CVE","pt-CV","en"],["KH","Cambodia","KHR","km-KH","en"],
+        ["CM","Cameroon","XAF","fr-CM","en"],["CA","Canada","CAD","en-CA","en"],["KY","Cayman Islands","KYD","en-KY","en"],
+        ["CF","Central African Republic","XAF","fr-CF","en"],["TD","Chad","XAF","fr-TD","en"],["CL","Chile","CLP","es-CL","en"],
+        ["CN","China","CNY","zh-CN","en"],["CX","Christmas Island","AUD","en-CX","en"],["CC","Cocos (Keeling) Islands","AUD","en-CC","en"],
+        ["CO","Colombia","COP","es-CO","en"],["KM","Comoros","KMF","ar-KM","ar"],["CG","Congo","XAF","fr-CG","en"],
+        ["CD","Congo, Democratic Republic of the","CDF","fr-CD","en"],["CK","Cook Islands","NZD","en-CK","en"],["CR","Costa Rica","CRC","es-CR","en"],
+        ["CI","Côte d'Ivoire","XOF","fr-CI","en"],["HR","Croatia","EUR","hr-HR","en"],["CU","Cuba","CUP","es-CU","en"],
+        ["CW","Curaçao","ANG","nl-CW","en"],["CY","Cyprus","EUR","el-CY","en"],["CZ","Czechia","CZK","cs-CZ","en"],
+        ["DK","Denmark","DKK","da-DK","en"],["DJ","Djibouti","DJF","fr-DJ","en"],["DM","Dominica","XCD","en-DM","en"],
+        ["DO","Dominican Republic","DOP","es-DO","en"],["EC","Ecuador","USD","es-EC","en"],["EG","Egypt","EGP","ar-EG","ar"],
+        ["SV","El Salvador","USD","es-SV","en"],["GQ","Equatorial Guinea","XAF","es-GQ","en"],["ER","Eritrea","ERN","ti-ER","en"],
+        ["EE","Estonia","EUR","et-EE","en"],["SZ","Eswatini","ZAR","en-SZ","en"],["ET","Ethiopia","ETB","am-ET","en"],
+        ["FK","Falkland Islands (Malvinas)","FKP","en-FK","en"],["FO","Faroe Islands","DKK","fo-FO","en"],["FJ","Fiji","FJD","en-FJ","en"],
+        ["FI","Finland","EUR","fi-FI","en"],["FR","France","EUR","fr-FR","en"],["GF","French Guiana","EUR","fr-GF","en"],
+        ["PF","French Polynesia","XPF","fr-PF","en"],["TF","French Southern Territories","EUR","fr-TF","en"],["GA","Gabon","XAF","fr-GA","en"],
+        ["GM","Gambia","GMD","en-GM","en"],["GE","Georgia","GEL","ka-GE","en"],["DE","Germany","EUR","de-DE","en"],
+        ["GH","Ghana","GHS","en-GH","en"],["GI","Gibraltar","GIP","en-GI","en"],["GR","Greece","EUR","el-GR","en"],
+        ["GL","Greenland","DKK","kl-GL","en"],["GD","Grenada","XCD","en-GD","en"],["GP","Guadeloupe","EUR","fr-GP","en"],
+        ["GU","Guam","USD","en-GU","en"],["GT","Guatemala","GTQ","es-GT","en"],["GG","Guernsey","GBP","en-GG","en"],
+        ["GN","Guinea","GNF","fr-GN","en"],["GW","Guinea-Bissau","XOF","pt-GW","en"],["GY","Guyana","GYD","en-GY","en"],
+        ["HT","Haiti","HTG","fr-HT","en"],["HM","Heard Island and McDonald Islands","AUD","en-HM","en"],["VA","Holy See","EUR","it-VA","en"],
+        ["HN","Honduras","HNL","es-HN","en"],["HK","Hong Kong","HKD","zh-HK","en"],["HU","Hungary","HUF","hu-HU","en"],
+        ["IS","Iceland","ISK","is-IS","en"],["IN","India","INR","hi-IN","hi"],["ID","Indonesia","IDR","id-ID","en"],
+        ["IR","Iran","IRR","fa-IR","en"],["IQ","Iraq","IQD","ar-IQ","ar"],["IE","Ireland","EUR","en-IE","en"],
+        ["IM","Isle of Man","GBP","en-IM","en"],["IL","Israel","ILS","he-IL","en"],["IT","Italy","EUR","it-IT","en"],
+        ["JM","Jamaica","JMD","en-JM","en"],["JP","Japan","JPY","ja-JP","en"],["JE","Jersey","GBP","en-JE","en"],
+        ["JO","Jordan","JOD","ar-JO","ar"],["KZ","Kazakhstan","KZT","kk-KZ","en"],["KE","Kenya","KES","sw-KE","en"],
+        ["KI","Kiribati","AUD","en-KI","en"],["KP","Korea (Democratic People's Republic of)","KRW","ko-KP","en"],["KR","Korea, Republic of","KRW","ko-KR","en"],
+        ["KW","Kuwait","KWD","ar-KW","ar"],["KG","Kyrgyzstan","KGS","ky-KG","en"],["LA","Lao People's Democratic Republic","LAK","lo-LA","en"],
+        ["LV","Latvia","EUR","lv-LV","en"],["LB","Lebanon","LBP","ar-LB","ar"],["LS","Lesotho","ZAR","en-LS","en"],
+        ["LR","Liberia","LRD","en-LR","en"],["LY","Libya","LYD","ar-LY","ar"],["LI","Liechtenstein","CHF","de-LI","en"],
+        ["LT","Lithuania","EUR","lt-LT","en"],["LU","Luxembourg","EUR","fr-LU","en"],["MO","Macao","MOP","zh-MO","en"],
+        ["MG","Madagascar","MGA","mg-MG","en"],["MW","Malawi","MWK","en-MW","en"],["MY","Malaysia","MYR","ms-MY","en"],
+        ["MV","Maldives","MVR","dv-MV","en"],["ML","Mali","XOF","fr-ML","en"],["MT","Malta","EUR","mt-MT","en"],
+        ["MH","Marshall Islands","USD","en-MH","en"],["MQ","Martinique","EUR","fr-MQ","en"],["MR","Mauritania","MRU","ar-MR","ar"],
+        ["MU","Mauritius","MUR","en-MU","en"],["YT","Mayotte","EUR","fr-YT","en"],["MX","Mexico","MXN","es-MX","en"],
+        ["FM","Micronesia","USD","en-FM","en"],["MD","Moldova","MDL","ro-MD","en"],["MC","Monaco","EUR","fr-MC","en"],
+        ["MN","Mongolia","MNT","mn-MN","en"],["ME","Montenegro","EUR","sr-ME","en"],["MS","Montserrat","XCD","en-MS","en"],
+        ["MA","Morocco","MAD","ar-MA","ar"],["MZ","Mozambique","MZN","pt-MZ","en"],["MM","Myanmar","MMK","my-MM","en"],
+        ["NA","Namibia","NAD","en-NA","en"],["NR","Nauru","AUD","en-NR","en"],["NP","Nepal","NPR","ne-NP","en"],
+        ["NL","Netherlands","EUR","nl-NL","en"],["NC","New Caledonia","XPF","fr-NC","en"],["NZ","New Zealand","NZD","en-NZ","en"],
+        ["NI","Nicaragua","NIO","es-NI","en"],["NE","Niger","XOF","fr-NE","en"],["NG","Nigeria","NGN","en-NG","en"],
+        ["NU","Niue","NZD","en-NU","en"],["NF","Norfolk Island","AUD","en-NF","en"],["MK","North Macedonia","MKD","mk-MK","en"],
+        ["MP","Northern Mariana Islands","USD","en-MP","en"],["NO","Norway","NOK","nb-NO","en"],["OM","Oman","OMR","ar-OM","ar"],
+        ["PK","Pakistan","PKR","ur-PK","en"],["PW","Palau","USD","en-PW","en"],["PS","Palestine, State of","ILS","ar-PS","ar"],
+        ["PA","Panama","PAB","es-PA","en"],["PG","Papua New Guinea","PGK","en-PG","en"],["PY","Paraguay","PYG","es-PY","en"],
+        ["PE","Peru","PEN","es-PE","en"],["PH","Philippines","PHP","fil-PH","en"],["PN","Pitcairn","NZD","en-PN","en"],
+        ["PL","Poland","PLN","pl-PL","en"],["PT","Portugal","EUR","pt-PT","en"],["PR","Puerto Rico","USD","es-PR","en"],
+        ["QA","Qatar","QAR","ar-QA","ar"],["RE","Réunion","EUR","fr-RE","en"],["RO","Romania","RON","ro-RO","en"],
+        ["RU","Russian Federation","RUB","ru-RU","en"],["RW","Rwanda","RWF","rw-RW","en"],["BL","Saint Barthélemy","EUR","fr-BL","en"],
+        ["SH","Saint Helena, Ascension and Tristan da Cunha","SHP","en-SH","en"],["KN","Saint Kitts and Nevis","XCD","en-KN","en"],["LC","Saint Lucia","XCD","en-LC","en"],
+        ["MF","Saint Martin (French part)","EUR","fr-MF","en"],["PM","Saint Pierre and Miquelon","EUR","fr-PM","en"],["VC","Saint Vincent and the Grenadines","XCD","en-VC","en"],
+        ["WS","Samoa","WST","sm-WS","en"],["SM","San Marino","EUR","it-SM","en"],["ST","Sao Tome and Principe","STN","pt-ST","en"],
+        ["SA","Saudi Arabia","SAR","ar-SA","ar"],["SN","Senegal","XOF","fr-SN","en"],["RS","Serbia","RSD","sr-RS","en"],
+        ["SC","Seychelles","SCR","en-SC","en"],["SL","Sierra Leone","SLL","en-SL","en"],["SG","Singapore","SGD","en-SG","en"],
+        ["SX","Sint Maarten (Dutch part)","ANG","nl-SX","en"],["SK","Slovakia","EUR","sk-SK","en"],["SI","Slovenia","EUR","sl-SI","en"],
+        ["SB","Solomon Islands","SBD","en-SB","en"],["SO","Somalia","SOS","so-SO","en"],["ZA","South Africa","ZAR","en-ZA","en"],
+        ["GS","South Georgia and the South Sandwich Islands","GBP","en-GS","en"],["SS","South Sudan","SSP","en-SS","en"],["ES","Spain","EUR","es-ES","en"],
+        ["LK","Sri Lanka","LKR","si-LK","en"],["SD","Sudan","SDG","ar-SD","ar"],["SR","Suriname","SRD","nl-SR","en"],
+        ["SJ","Svalbard and Jan Mayen","NOK","nb-SJ","en"],["SE","Sweden","SEK","sv-SE","en"],["CH","Switzerland","CHF","de-CH","en"],
+        ["SY","Syrian Arab Republic","SYP","ar-SY","ar"],["TW","Taiwan","TWD","zh-TW","en"],["TJ","Tajikistan","TJS","tg-TJ","en"],
+        ["TZ","Tanzania","TZS","sw-TZ","en"],["TH","Thailand","THB","th-TH","en"],["TL","Timor-Leste","USD","pt-TL","en"],
+        ["TG","Togo","XOF","fr-TG","en"],["TK","Tokelau","NZD","en-TK","en"],["TO","Tonga","TOP","to-TO","en"],
+        ["TT","Trinidad and Tobago","TTD","en-TT","en"],["TN","Tunisia","TND","ar-TN","ar"],["TR","Türkiye","TRY","tr-TR","en"],
+        ["TM","Turkmenistan","TMT","tk-TM","en"],["TC","Turks and Caicos Islands","USD","en-TC","en"],["TV","Tuvalu","AUD","en-TV","en"],
+        ["UG","Uganda","UGX","en-UG","en"],["UA","Ukraine","UAH","uk-UA","en"],["AE","United Arab Emirates","AED","ar-AE","ar"],
+        ["GB","United Kingdom","GBP","en-GB","en"],["US","United States","USD","en-US","en"],["UM","United States Minor Outlying Islands","USD","en-US","en"],
+        ["UY","Uruguay","UYU","es-UY","en"],["UZ","Uzbekistan","UZS","uz-UZ","en"],["VU","Vanuatu","VUV","bi-VU","en"],
+        ["VE","Venezuela","VES","es-VE","en"],["VN","Viet Nam","VND","vi-VN","en"],["VG","Virgin Islands (British)","USD","en-VG","en"],
+        ["VI","Virgin Islands (U.S.)","USD","en-VI","en"],["WF","Wallis and Futuna","XPF","fr-WF","en"],["EH","Western Sahara","MAD","ar-EH","ar"],
+        ["YE","Yemen","YER","ar-YE","ar"],["ZM","Zambia","ZMW","en-ZM","en"],["ZW","Zimbabwe","ZWG","en-ZW","en"]
+      ].map(([code, name, home, voice, ui]) => ({ code, name, home, voice, ui }));
+
+      const CURRENCIES = Array.from(new Set(["AED","SAR","QAR","KWD","OMR","BHD","USD","EUR","GBP","BDT","INR","PKR","PHP","NPR", ...COUNTRIES.map(c => c.home)])).sort();
       const KEY_WORDS = ["SUN", "STAR", "WAVE", "PEAK", "MOON", "FLOW", "GOLD", "FAST"];
 
       const VOICE_SCRIPTS = {
         "bn-BD": {
           welcome: "ডিউটি ফ্লো প্রো-তে স্বাগতম। ফোন নম্বর বা ইমেইল ছাড়াই অ্যাকাউন্ট তৈরি করুন।",
           country: "আপনার নিজের দেশ বেছে নিন।",
-          language: "স্ক্রিনের লেখা ইংরেজি নাকি বাংলায় রাখবেন তা বেছে নিন।",
+          language: "স্ক্রিনের লেখা কোন ভাষায় রাখবেন তা বেছে নিন।",
           fullName: "এখানে আপনার পুরো নাম লিখুন।",
           workCurrency: "আপনি যে দেশে কাজ করেন সেই দেশের মুদ্রা দিন।",
           homeCurrency: "আপনার নিজের দেশের মুদ্রা দিন।",
@@ -1158,7 +1038,7 @@
           todaysDuty: "এখানে আজকের ডিউটি ঘণ্টা ও আয় দেখা যাচ্ছে।",
           monthIncome: "এই মাসের মোট আয় এখানে দেখাচ্ছে।",
           sentHomeCard: "দেশে পাঠানো টাকা আপনার মেইন সেভিংস। এটি কোনো খরচ নয়।",
-          netBalance: "মোট আয় থেকে খরচ ও অগ্রিম বাদ দিয়ে হাতে থাকা টাকা।",
+          netBalance: "মোট আয় থেকে খরচ, অগ্রিম ও ফি বাদ দিয়ে হাতে থাকা টাকা।",
           calendar: "যেকোনো তারিখে চাপ দিয়ে সেই দিনের ডিউটি বা ছুটি লিখুন।",
           dutyForm: "একই তারিখে নতুন এন্ট্রি দিলে আগেরটি আপডেট হয়ে যাবে।",
           dutyHours: "প্লাস বা মাইনাস চেপে আজকের ডিউটি ঘণ্টা দিন।",
@@ -1178,7 +1058,7 @@
           todaysDuty: "Today's duty hours and earnings.",
           monthIncome: "Total income for this month.",
           sentHomeCard: "Money sent home is your Main Savings, not an expense.",
-          netBalance: "Net balance is Income minus Expense minus Advance.",
+          netBalance: "Net balance is Income minus Expense minus Advance minus Fees.",
           calendar: "Tap any date to add or replace that day's duty.",
           dutyForm: "Saving on an existing date replaces the previous entry.",
           dutyHours: "Adjust regular shift hours with plus or minus.",
@@ -1245,7 +1125,7 @@
           masterCalendar: "ক্যালেন্ডার (১–৩০/৩১)", updateDateEntry: "তারিখের এন্ট্রি",
           regularHours: "ডিউটি ঘণ্টা", otHours: "ওভারটাইম", saveShift: "সেভ (রিপ্লেস)",
           monthlyDutyLog: "মাসিক ডিউটি তালিকা", editContract: "কন্ট্রাক্ট এডিট",
-          lifetimeTotals: "সর্বমোট হিসাব", addExpense: "খर्च যোগ করুন",
+          lifetimeTotals: "সর্বমোট হিসাব", addExpense: "খরচ যোগ করুন",
           expenseHistory: "মাসিক খরচ", sendRemit: "মেইন সেভিংস",
           homeAmountLabel: "দেশে প্রাপ্ত টাকা", remitHistory: "দেশে পাঠানোর তালিকা",
           navBoard: "বোর্ড", navDuty: "ডিউটি", navProfile: "প্রোফাইল", navSpend: "খরচ", navRemit: "রেমিট"
@@ -1304,12 +1184,12 @@
         recoveryKey: "",
         profile: {
           country: "BD",
-          lang: "en",
+          lang: "en-US",
           voiceLang: "bn-BD",
           name: "",
           workCurrency: "AED",
           homeCurrency: "BDT",
-          fxRate: 33,
+          fxRate: 32.68,
           defaultHours: 10,
           defaultIn: "10:00",
           defaultOut: "20:00",
@@ -1336,7 +1216,6 @@
       let confirmCb = null;
       let voicesCache = [];
       let audioCtx = null;
-      let activeAudio = null;
 
       const now = new Date();
       let viewYear = now.getFullYear();
@@ -1345,7 +1224,7 @@
 
       function loadState() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("dutyflow_pro_single_v1");
           if (!raw) return JSON.parse(JSON.stringify(defaultState));
           const parsed = JSON.parse(raw);
           return {
@@ -1358,8 +1237,55 @@
         }
       }
 
+      function safeNum(val, fallback) {
+        const n = Number(val);
+        return Number.isFinite(n) ? n : (fallback ?? 0);
+      }
+
       function saveState() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          if (err && (err.name === "QuotaExceededError" || err.code === 22)) {
+            showToast("Storage full (QuotaExceeded). Please export JSON backup & clear old photos.", "rose");
+          } else {
+            showToast("Storage error! Please export JSON backup.", "rose");
+          }
+        }
+      }
+
+      function downloadBlob(content, mime, filename) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      function csvCell(val) {
+        let s = String(val ?? "");
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return `"${s.replace(/"/g, '""')}"`;
+      }
+
+      function getApproxRate(workCur, homeCur) {
+        const w = USD_RATES[workCur] || 1;
+        const h = USD_RATES[homeCur] || 1;
+        const rate = h / w;
+        return rate >= 10 ? Number(rate.toFixed(2)) : Number(rate.toFixed(4));
+      }
+
+      function resolveBaseLang(langOrLocale) {
+        if (!langOrLocale) return "en";
+        const low = String(langOrLocale).toLowerCase();
+        if (low.startsWith("bn")) return "bn";
+        if (low.startsWith("ar")) return "ar";
+        if (low.startsWith("hi")) return "hi";
+        return "en";
       }
 
       function showToast(msg, tone) {
@@ -1392,7 +1318,7 @@
         if (fn) fn();
       });
 
-      /* Multi-source Voice Engine */
+      /* Voice Engine (Offline-safe local synthesis + chime fallback) */
       function refreshVoices() {
         try {
           if ("speechSynthesis" in window) voicesCache = window.speechSynthesis.getVoices() || [];
@@ -1435,62 +1361,32 @@
         );
       }
 
-      function playStreamFallback(text, langCode) {
-        const shortLang = (langCode || "en").split("-")[0];
-        try {
-          if (activeAudio) { activeAudio.pause(); activeAudio = null; }
-          const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(shortLang)}&q=${encodeURIComponent(text)}`;
-          const audio = new Audio(url);
-          activeAudio = audio;
-          audio.play().catch(() => playChime());
-        } catch {
-          playChime();
-        }
-      }
-
       function speakGuide(key, btnEl) {
         const langCode = state.profile.voiceLang || "bn-BD";
-        const dict = VOICE_SCRIPTS[langCode] || VOICE_SCRIPTS[langCode.startsWith("ar") ? "ar-SA" : "en-US"] || VOICE_SCRIPTS["en-US"];
+        const base = resolveBaseLang(langCode);
+        const scriptKey = base === "bn" ? "bn-BD" : base === "hi" ? "hi-IN" : base === "ar" ? "ar-SA" : "en-US";
+        const dict = VOICE_SCRIPTS[scriptKey] || VOICE_SCRIPTS["en-US"];
         const text = dict[key] || VOICE_SCRIPTS["en-US"][key] || "Please enter the required value.";
 
         playChime();
         if (btnEl) btnEl.classList.add("speaking");
         setTimeout(() => { if (btnEl) btnEl.classList.remove("speaking"); }, 900);
 
-        let spokeViaSynth = false;
         if ("speechSynthesis" in window) {
           try {
             window.speechSynthesis.cancel();
             const utter = new SpeechSynthesisUtterance(text);
             const voice = pickVoice(langCode);
-            if (voice) {
-              utter.voice = voice;
-              utter.lang = voice.lang;
-            } else {
-              utter.lang = langCode;
-            }
+            if (voice) { utter.voice = voice; utter.lang = voice.lang; }
+            else { utter.lang = langCode; }
             utter.rate = 0.96;
-            utter.onstart = () => {
-              spokeViaSynth = true;
-              updateVoiceStatus(`Speaking (${utter.lang})`);
-            };
-            utter.onerror = () => {
-              if (!spokeViaSynth) playStreamFallback(text, langCode);
-            };
+            utter.onstart = () => updateVoiceStatus(`Speaking (${utter.lang})`);
+            utter.onerror = () => updateVoiceStatus(`Chime fallback (${langCode})`);
             window.speechSynthesis.speak(utter);
-            setTimeout(() => {
-              if (!spokeViaSynth && !window.speechSynthesis.speaking) {
-                playStreamFallback(text, langCode);
-                updateVoiceStatus(`Audio stream fallback (${langCode})`);
-              }
-            }, 450);
           } catch {
-            playStreamFallback(text, langCode);
+            updateVoiceStatus("Offline chime active");
           }
-        } else {
-          playStreamFallback(text, langCode);
         }
-
         showToast("🔊 " + text, "cyan");
       }
 
@@ -1502,6 +1398,24 @@
       function todayISO() {
         const d = new Date();
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+      function isoFromYMD(y, m, d) {
+        return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      }
+      function parseISODate(iso) {
+        const [y, m, d] = String(iso || todayISO()).split("-").map(Number);
+        return { y, m, d };
+      }
+      function eachDateUTC(startISO, endISO, cb) {
+        const s = parseISODate(startISO);
+        const e = parseISODate(endISO);
+        let cur = Date.UTC(s.y, s.m - 1, s.d);
+        const end = Date.UTC(e.y, e.m - 1, e.d);
+        while (cur <= end) {
+          const dt = new Date(cur);
+          cb(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
+          cur += 86400000;
+        }
       }
       function monthKey() { return `${viewYear}-${String(viewMonth + 1).padStart(2, "0")}`; }
       function inViewMonth(dateStr) {
@@ -1519,9 +1433,10 @@
       }
       function formatLocalizedMonth(y, m) {
         try {
-          return new Intl.DateTimeFormat(LOCALES[state.profile.lang] || "en-US", { month: "long", year: "numeric" }).format(new Date(y, m, 1));
+          const loc = state.profile.lang && state.profile.lang.includes("-") ? state.profile.lang : "en-US";
+          return new Intl.DateTimeFormat(loc, { month: "long", year: "numeric" }).format(new Date(y, m, 1));
         } catch {
-          return `${y}-${m + 1}`;
+          return `${y}-${String(m + 1).padStart(2, "0")}`;
         }
       }
 
@@ -1541,9 +1456,10 @@
         return base + otHrs * otRate + bonus - deduction;
       }
 
-      function applyLanguage(lang) {
-        const dict = I18N[lang] || I18N.en;
-        document.getElementById("app-root").classList.toggle("rtl", lang === "ar");
+      function applyLanguage(langOrLocale) {
+        const base = resolveBaseLang(langOrLocale);
+        const dict = I18N[base] || I18N.en;
+        document.getElementById("app-root").classList.toggle("rtl", base === "ar");
         document.querySelectorAll("[data-i18n]").forEach(el => {
           const k = el.getAttribute("data-i18n");
           if (dict[k]) el.textContent = dict[k];
@@ -1552,8 +1468,20 @@
       }
 
       function populateSelects() {
-        document.getElementById("su-country").innerHTML = COUNTRIES.map(c => `<option value="${c.code}">${c.name}</option>`).join("");
+        const countryHtml = COUNTRIES.map(c => `<option value="${c.code}">${c.name} (${c.home})</option>`).join("");
+        const langHtml = [
+          `<option value="en-US">English (Global)</option>`,
+          `<option value="bn-BD">বাংলা (Bangla)</option>`,
+          `<option value="ar-AE">العربية (Arabic)</option>`,
+          `<option value="hi-IN">हिन्दी (Hindi)</option>`,
+          ...COUNTRIES.map(c => `<option value="${c.voice}">${c.name} — ${c.voice}</option>`)
+        ].join("");
         const currHtml = CURRENCIES.map(c => `<option value="${c}">${c}</option>`).join("");
+
+        document.getElementById("su-country").innerHTML = countryHtml;
+        document.getElementById("su-lang").innerHTML = langHtml;
+        document.getElementById("prof-lang-switch").innerHTML = langHtml;
+        document.getElementById("prof-voice-lang").innerHTML = langHtml;
         document.getElementById("su-work-currency").innerHTML = currHtml;
         document.getElementById("su-home-currency").innerHTML = currHtml;
       }
@@ -1567,10 +1495,24 @@
         document.getElementById("su-ot-unit").textContent = `${w}/hr`;
       }
 
-      function updateFxHelper() {
-        const w = document.getElementById("su-work-currency").value;
-        const h = document.getElementById("su-home-currency").value;
-        const r = document.getElementById("su-fx-rate").value || "0";
+      let fxManualLocked = false;
+      function calcHoursFromTimes(inT, outT) {
+        if (!inT || !outT) return null;
+        const [ih, im] = inT.split(":").map(Number);
+        const [oh, om] = outT.split(":").map(Number);
+        if ([ih, im, oh, om].some(Number.isNaN)) return null;
+        let diff = (oh * 60 + om) - (ih * 60 + im);
+        if (diff < 0) diff += 1440;
+        return Number((diff / 60).toFixed(2));
+      }
+      function updateFxHelper(autoCalcRate) {
+        const w = document.getElementById("su-work-currency").value || "AED";
+        const h = document.getElementById("su-home-currency").value || "BDT";
+        const fxInput = document.getElementById("su-fx-rate");
+        if (autoCalcRate && !fxManualLocked) {
+          fxInput.value = getApproxRate(w, h);
+        }
+        const r = fxInput.value || "0";
         document.getElementById("fx-helper").textContent = `1 ${w} = ${r} ${h}`;
         setRateModeUI(activeRateMode);
       }
@@ -1578,11 +1520,11 @@
       function populateSignup() {
         populateSelects();
         document.getElementById("su-country").value = state.profile.country || "BD";
-        document.getElementById("su-lang").value = state.profile.lang || "en";
+        document.getElementById("su-lang").value = state.profile.lang || "en-US";
         document.getElementById("su-name").value = state.profile.name || "";
         document.getElementById("su-work-currency").value = state.profile.workCurrency || "AED";
         document.getElementById("su-home-currency").value = state.profile.homeCurrency || "BDT";
-        document.getElementById("su-fx-rate").value = state.profile.fxRate ?? 33;
+        document.getElementById("su-fx-rate").value = state.profile.fxRate ?? 32.68;
         document.getElementById("su-default-hrs").value = state.profile.defaultHours ?? 10;
         document.getElementById("su-shift-in").value = state.profile.defaultIn || "10:00";
         document.getElementById("su-shift-out").value = state.profile.defaultOut || "20:00";
@@ -1591,8 +1533,8 @@
         document.getElementById("su-company").value = state.profile.companyName || "";
         document.getElementById("btn-signup-back").style.visibility = state.signedUp ? "visible" : "hidden";
         setRateModeUI(state.profile.rateMode || "hourly");
-        updateFxHelper();
-        applyLanguage(state.profile.lang || "en");
+        updateFxHelper(false);
+        applyLanguage(state.profile.lang || "en-US");
       }
 
       function loadDateIntoDutyForm(dateStr) {
@@ -1647,7 +1589,7 @@
         const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
         let html = "";
         for (let day = 1; day <= daysInMonth; day++) {
-          const iso = `${viewYear}-${String(viewMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+          const iso = isoFromYMD(viewYear, viewMonth + 1, day);
           const rec = state.dutiesByDate[iso];
           let cls = "cal-cell", sub = "";
           if (rec) {
@@ -1685,15 +1627,16 @@
         const tEarn = tRec ? calcDutyGross(tRec) : 0;
 
         const mIncome = state.profile.rateMode === "monthly"
-          ? Number(state.profile.rateValue) + mDuties.reduce((s, d) => s + (Number(d.bonus) || 0) - (Number(d.deduction) || 0), 0)
+          ? (mDuties.length ? Number(state.profile.rateValue) : 0) + mDuties.reduce((s, d) => s + (Number(d.bonus) || 0) - (Number(d.deduction) || 0), 0)
           : mDuties.reduce((s, d) => s + calcDutyGross(d), 0);
         const mDays = mDuties.filter(d => d.status === "Worked" || d.status === "Public Holiday").length;
         const mLivingSpend = mExpenses.filter(e => e.category !== "Advance").reduce((s, e) => s + (Number(e.amount) || 0), 0);
         const mAdvance = mExpenses.filter(e => e.category === "Advance").reduce((s, e) => s + (Number(e.amount) || 0), 0)
           + mDuties.reduce((s, d) => s + (Number(d.advance) || 0), 0);
+        const mFees = mRemits.reduce((s, r) => s + (Number(r.feeWork) || 0), 0);
         const mRemitHome = mRemits.reduce((s, r) => s + (Number(r.homeAmount) || 0), 0);
         const mRemitWork = mRemits.reduce((s, r) => s + ((Number(r.homeAmount) || 0) / (Number(r.lockedRate) || Number(state.profile.fxRate) || 1)), 0);
-        const mNetBalance = mIncome - mLivingSpend - mAdvance;
+        const mNetBalance = mIncome - mLivingSpend - mAdvance - mFees;
 
         document.getElementById("kpi-today-hrs").textContent = `${tHrs.toFixed(1)} Hrs`;
         document.getElementById("kpi-today-work").textContent = fmtWork(tEarn);
@@ -1703,7 +1646,7 @@
         document.getElementById("kpi-income-days").textContent = `${mDays} Days`;
         document.getElementById("kpi-spend-work").textContent = fmtWork(mLivingSpend);
         document.getElementById("kpi-spend-home").textContent = fmtHomeFromWork(mLivingSpend);
-        document.getElementById("kpi-adv-sub").textContent = `Advance: ${fmtWork(mAdvance)}`;
+        document.getElementById("kpi-adv-sub").textContent = `Advance: ${fmtWork(mAdvance)} • Fees: ${fmtWork(mFees)}`;
         document.getElementById("kpi-remit-home-primary").textContent = fmtHomeDirect(mRemitHome);
         document.getElementById("kpi-remit-work-sub").textContent = `≈ ${fmtWork(mRemitWork)}`;
         document.getElementById("board-net-work").textContent = fmtWork(mNetBalance);
@@ -1741,22 +1684,28 @@
           : `<div class="text-xs text-muted" style="text-align:center;">No expenses.</div>`;
 
         document.getElementById("remit-list").innerHTML = mRemits.length
-          ? mRemits.map(r => `<div class="list-item savings-glow-card"><div><div class="text-sm font-extrabold text-emerald">${fmtHomeDirect(r.homeAmount)}</div><div class="text-xs text-cyan">≈ ${fmtWork((r.homeAmount || 0) / (r.lockedRate || 1))} • ${r.date}</div></div><button type="button" class="btn-soft btn-rose" style="padding:5px 8px;" data-del-remit="${r.id}">Del</button></div>`).join("")
+          ? mRemits.map(r => `<div class="list-item savings-glow-card"><div><div class="text-sm font-extrabold text-emerald">${fmtHomeDirect(r.homeAmount)}</div><div class="text-xs text-cyan">≈ ${fmtWork((r.homeAmount || 0) / (r.lockedRate || 1))} • ${r.date}${r.feeWork ? ` • Fee: ${fmtWork(r.feeWork)}` : ""}</div></div><button type="button" class="btn-soft btn-rose" style="padding:5px 8px;" data-del-remit="${r.id}">Del</button></div>`).join("")
           : `<div class="text-xs text-muted" style="text-align:center;">No savings sent home yet.</div>`;
 
         document.getElementById("prof-name").textContent = state.profile.name || "Worker";
         document.getElementById("prof-pair").textContent = `${state.profile.workCurrency} → ${state.profile.homeCurrency} • 1 = ${state.profile.fxRate}`;
         document.getElementById("prof-contract").textContent = `${state.profile.rateMode.toUpperCase()} • Default ${state.profile.defaultHours}h`;
         document.getElementById("prof-creds").textContent = `${state.accountId || "DF-0000"} • ${state.recoveryKey || "KEY-000-PRO"}`;
-        document.getElementById("prof-lang-switch").value = state.profile.lang || "en";
+        document.getElementById("prof-lang-switch").value = state.profile.lang || "en-US";
         document.getElementById("prof-voice-lang").value = state.profile.voiceLang || "bn-BD";
         document.getElementById("prof-company").value = state.profile.companyName || "";
         document.getElementById("prof-title").value = state.profile.jobTitle || "";
 
         const lDays = allDuties.filter(d => d.status === "Worked" || d.status === "Public Holiday").length;
         const lHrs = allDuties.reduce((s, d) => s + (Number(d.hours) || 0) + (Number(d.otHours) || 0), 0);
-        const lInc = allDuties.reduce((s, d) => s + calcDutyGross(d), 0);
-        const lExpAdv = state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0) + allDuties.reduce((s, d) => s + (Number(d.advance) || 0), 0);
+        const lMonths = new Set(allDuties.map(d => (d.date || "").slice(0, 7)).filter(Boolean)).size;
+        const lInc = state.profile.rateMode === "monthly"
+          ? lMonths * Number(state.profile.rateValue) + allDuties.reduce((s, d) => s + (Number(d.bonus) || 0) - (Number(d.deduction) || 0), 0)
+          : allDuties.reduce((s, d) => s + calcDutyGross(d), 0);
+        const lFees = state.remittances.reduce((s, r) => s + (Number(r.feeWork) || 0), 0);
+        const lExpAdv = state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0)
+          + allDuties.reduce((s, d) => s + (Number(d.advance) || 0), 0)
+          + lFees;
         const lRemHome = state.remittances.reduce((s, r) => s + (Number(r.homeAmount) || 0), 0);
         const lRemWork = state.remittances.reduce((s, r) => s + ((Number(r.homeAmount) || 0) / (Number(r.lockedRate) || 1)), 0);
 
@@ -1787,7 +1736,7 @@
         document.querySelector(`[data-tab="${tab}"]`)?.classList.add("active");
         document.getElementById("btn-header-back").style.display = tab === "board" ? "none" : "inline-flex";
         if (tab === "duty") loadDateIntoDutyForm(selectedDate);
-        renderAll();
+        if (tab === "remit") updateRemitPreview();
       }
 
       function handleBackNavigation() {
@@ -1824,7 +1773,7 @@
       document.getElementById("btn-auth-create").addEventListener("click", () => {
         document.getElementById("btn-auth-create").classList.add("active");
         document.getElementById("btn-auth-recover").classList.remove("active");
-        document.getElementById("signup-form").style.display = "flex";
+        document.getElementById("signup-form").style.display = "block";
         document.getElementById("recover-panel").style.display = "none";
       });
       document.getElementById("btn-auth-recover").addEventListener("click", () => {
@@ -1839,17 +1788,16 @@
         if (c) {
           document.getElementById("su-home-currency").value = c.home;
           state.profile.voiceLang = c.voice;
-          document.getElementById("su-lang").value = c.ui;
-          applyLanguage(c.ui);
+          document.getElementById("su-lang").value = c.voice;
+          applyLanguage(c.voice);
         }
-        updateFxHelper();
+        updateFxHelper(true);
       });
 
       document.querySelectorAll("[data-rate-mode]").forEach(b => b.addEventListener("click", () => setRateModeUI(b.getAttribute("data-rate-mode"))));
       document.getElementById("su-lang").addEventListener("change", e => applyLanguage(e.target.value));
-      document.getElementById("su-work-currency").addEventListener("change", updateFxHelper);
-      document.getElementById("su-home-currency").addEventListener("change", updateFxHelper);
-      document.getElementById("su-fx-rate").addEventListener("input", updateFxHelper);
+      document.getElementById("su-work-currency").addEventListener("change", () => updateFxHelper(true));
+      document.getElementById("su-home-currency").addEventListener("change", () => updateFxHelper(true));
 
       document.getElementById("signup-form").addEventListener("submit", e => {
         e.preventDefault();
@@ -1887,6 +1835,7 @@
         saveState();
         applyLanguage(state.profile.lang);
         document.getElementById("remit-rate").value = fx;
+        renderAll();
         if (isNew) {
           document.getElementById("new-acc-id").textContent = state.accountId;
           document.getElementById("new-rec-key").textContent = state.recoveryKey;
@@ -1899,19 +1848,33 @@
       });
 
       document.getElementById("btn-copy-creds").addEventListener("click", () => {
-        const ta = document.createElement("textarea");
-        ta.value = `Account ID: ${state.accountId}\nRecovery Key: ${state.recoveryKey}`;
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand("copy"); } catch {}
-        document.body.removeChild(ta);
-        showToast("Copied ID & Key!", "emerald");
+        const text = `Account ID: ${state.accountId}\nRecovery Key: ${state.recoveryKey}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast("Copied ID & Key!", "emerald")).catch(() => {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); } catch {}
+            document.body.removeChild(ta);
+            showToast("Copied ID & Key!", "emerald");
+          });
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } catch {}
+          document.body.removeChild(ta);
+          showToast("Copied ID & Key!", "emerald");
+        }
       });
       document.getElementById("btn-enter-dashboard").addEventListener("click", () => {
         document.getElementById("modal-creds").classList.remove("open");
         showScreen("screen-app");
         try { history.pushState({ tab: "board" }, "", ""); } catch {}
         switchTab("board", false);
+        renderAll();
       });
 
       document.getElementById("btn-do-recover").addEventListener("click", () => {
@@ -1920,6 +1883,7 @@
         if (state.accountId && id === state.accountId && key === state.recoveryKey) {
           showScreen("screen-app");
           switchTab("board", false);
+          renderAll();
           showToast("Account unlocked!", "emerald");
         } else {
           showToast("Not found locally. Import JSON backup below.", "rose");
@@ -1927,7 +1891,13 @@
       });
 
       // Tabs & Month
-      document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => switchTab(b.getAttribute("data-tab"))));
+      document.querySelectorAll("[data-tab]").forEach(b => {
+        b.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          const t = this.getAttribute("data-tab");
+          if (t) switchTab(t);
+        });
+      });
       document.getElementById("btn-prev-month").addEventListener("click", () => { viewMonth--; if (viewMonth < 0) { viewMonth = 11; viewYear--; } renderAll(); });
       document.getElementById("btn-next-month").addEventListener("click", () => { viewMonth++; if (viewMonth > 11) { viewMonth = 0; viewYear++; } renderAll(); });
       document.getElementById("btn-quick-duty").addEventListener("click", () => switchTab("duty"));
@@ -1986,20 +1956,47 @@
       });
       document.getElementById("btn-close-ocr").addEventListener("click", () => document.getElementById("modal-ocr").classList.remove("open"));
       document.getElementById("btn-apply-ocr").addEventListener("click", () => {
-        const s = new Date(document.getElementById("ocr-start").value);
-        const en = new Date(document.getElementById("ocr-end").value);
-        if (isNaN(s.getTime()) || isNaN(en.getTime()) || s > en) return showToast("Invalid date range.", "rose");
+        const startISO = document.getElementById("ocr-start").value;
+        const endISO = document.getElementById("ocr-end").value;
+        if (!startISO || !endISO || startISO > endISO) return showToast("Invalid date range.", "rose");
         const inT = document.getElementById("ocr-in").value;
         const outT = document.getElementById("ocr-out").value;
         const hrs = parseFloat(document.getElementById("ocr-hrs").value) || 0;
-        for (let d = new Date(s); d <= en; d.setDate(d.getDate() + 1)) {
-          const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-          state.dutiesByDate[iso] = { date: iso, status: "Worked", inTime: inT, outTime: outT, hours: hrs, otHours: 0, bonus: 0, deduction: 0, advance: 0, note: "Photo fill" };
-        }
+        const offWeekday = parseInt(document.getElementById("ocr-off-weekday").value, 10);
+
+        const offRaw = (document.getElementById("ocr-off-dates").value || "")
+          .split(",")
+          .map(s => s.trim())
+          .filter(Boolean);
+        const offSet = new Set();
+        offRaw.forEach(tok => {
+          if (/^\d{4}-\d{2}-\d{2}$/.test(tok)) {
+            offSet.add(tok);
+          } else if (/^\d{1,2}$/.test(tok)) {
+            const dayNum = parseInt(tok, 10);
+            eachDateUTC(startISO, endISO, (y, m, d) => {
+              if (d === dayNum) offSet.add(isoFromYMD(y, m, d));
+            });
+          }
+        });
+
+        let workedCount = 0, offCount = 0;
+        eachDateUTC(startISO, endISO, (y, m, d) => {
+          const iso = isoFromYMD(y, m, d);
+          const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+          const isOff = offSet.has(iso) || (offWeekday >= 0 && dow === offWeekday);
+          if (isOff) {
+            state.dutiesByDate[iso] = { date: iso, status: "Off Day", inTime: "", outTime: "", hours: 0, otHours: 0, bonus: 0, deduction: 0, advance: 0, note: "OFF (Timesheet)" };
+            offCount++;
+          } else {
+            state.dutiesByDate[iso] = { date: iso, status: "Worked", inTime: inT, outTime: outT, hours: hrs, otHours: 0, bonus: 0, deduction: 0, advance: 0, note: "Photo fill" };
+            workedCount++;
+          }
+        });
         saveState();
         renderAll();
         document.getElementById("modal-ocr").classList.remove("open");
-        showToast("Range applied!", "emerald");
+        showToast(`Applied: ${workedCount} Worked, ${offCount} Off Day!`, "emerald");
       });
 
       // Expenses & Remittance
@@ -2044,6 +2041,7 @@
           note: document.getElementById("remit-note").value.trim()
         });
         document.getElementById("remit-home-amount").value = "";
+        document.getElementById("remit-fee").value = "0";
         document.getElementById("remit-note").value = "";
         saveState();
         renderAll();
@@ -2066,16 +2064,32 @@
       // Rialto-Style Timesheet Export & Print
       function getTimesheetRange() {
         const cycle = document.getElementById("ts-cycle").value;
-        if (cycle === "20to20") return [new Date(viewYear, viewMonth - 1, 21), new Date(viewYear, viewMonth, 20)];
-        if (cycle === "month") return [new Date(viewYear, viewMonth, 1), new Date(viewYear, viewMonth + 1, 0)];
-        return [new Date(document.getElementById("ts-start").value || todayISO()), new Date(document.getElementById("ts-end").value || todayISO())];
+        if (cycle === "20to20") {
+          const prevY = viewMonth === 0 ? viewYear - 1 : viewYear;
+          const prevM = viewMonth === 0 ? 12 : viewMonth;
+          return [isoFromYMD(prevY, prevM, 21), isoFromYMD(viewYear, viewMonth + 1, 20)];
+        }
+        if (cycle === "15to15" || cycle === "25to25") {
+          const cut = cycle === "15to15" ? 15 : 25;
+          const prevY = viewMonth === 0 ? viewYear - 1 : viewYear;
+          const prevM = viewMonth === 0 ? 12 : viewMonth;
+          return [isoFromYMD(prevY, prevM, cut + 1), isoFromYMD(viewYear, viewMonth + 1, cut)];
+        }
+        if (cycle === "month") {
+          const last = new Date(viewYear, viewMonth + 1, 0).getDate();
+          return [isoFromYMD(viewYear, viewMonth + 1, 1), isoFromYMD(viewYear, viewMonth + 1, last)];
+        }
+        const s = document.getElementById("ts-start").value;
+        const e = document.getElementById("ts-end").value;
+        if (!s || !e || s > e) return [null, null];
+        return [s, e];
       }
 
       function renderTimesheetTable() {
         const company = document.getElementById("ts-company").value.trim() || state.profile.companyName || "COMPANY NAME";
         const dept = document.getElementById("ts-dept").value.trim() || "—";
         const mobile = document.getElementById("ts-mobile").value.trim() || state.profile.mobile || "—";
-        const [start, end] = getTimesheetRange();
+        const [startISO, endISO] = getTimesheetRange();
         const empName = state.profile.name || "Worker";
 
         document.getElementById("ts-head-company").textContent = company.toUpperCase();
@@ -2084,16 +2098,21 @@
         document.getElementById("ts-head-mobile").textContent = `Mobile: ${mobile}`;
         document.getElementById("ts-foot-name").textContent = empName;
 
+        if (!startISO || !endISO) {
+          document.getElementById("ts-tbody").innerHTML = `<tr><td colspan="7" style="color:#b91c1c;padding:12px;">Invalid custom date range (select valid Start & End dates).</td></tr>`;
+          return;
+        }
+
         let rows = "", sl = 1, totHrs = 0;
-        for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-          const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-          const label = `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getFullYear()).slice(-2)}`;
+        eachDateUTC(startISO, endISO, (y, m, d) => {
+          const iso = isoFromYMD(y, m, d);
+          const label = `${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}/${String(y).slice(-2)}`;
           const rec = state.dutiesByDate[iso];
           const isOff = rec?.status === "Off Day";
           const total = rec ? (isOff ? "OFF" : String((Number(rec.hours) || 0) + (Number(rec.otHours) || 0))) : "";
           if (rec && !isOff) totHrs += (Number(rec.hours) || 0) + (Number(rec.otHours) || 0);
           rows += `<tr><td>${sl++}</td><td>${label}</td><td>${rec ? empName : ""}</td><td>${isOff ? "OFF" : (rec?.inTime || "")}</td><td>${isOff ? "OFF" : (rec?.outTime || "")}</td><td>${total}</td><td>${rec ? empName : ""}</td></tr>`;
-        }
+        });
         rows += `<tr style="font-weight:800;background:#f1f5f9;"><td colspan="5">TOTAL HOURS</td><td>${totHrs.toFixed(1)}</td><td></td></tr>`;
         document.getElementById("ts-tbody").innerHTML = rows;
       }
@@ -2112,38 +2131,50 @@
       document.getElementById("btn-print-now").addEventListener("click", () => window.print());
 
       document.getElementById("btn-dl-ts-html").addEventListener("click", () => {
-        const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Timesheet</title><style>body{font-family:Arial,sans-serif;padding:20px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #000;padding:6px;text-align:center;font-size:12px}th{background:#e2e8f0}</style></head><body><h2 style="text-align:center">${document.getElementById("ts-head-company").textContent}</h2><p>${document.getElementById("ts-head-month").textContent} | ${document.getElementById("ts-head-dept").textContent} | ${document.getElementById("ts-head-mobile").textContent}</p><table><thead><tr><th>SL NO</th><th>Date</th><th>Name</th><th>Time in</th><th>Time out</th><th>Total hour</th><th>Signature</th></tr></thead><tbody>${document.getElementById("ts-tbody").innerHTML}</tbody></table><p style="margin-top:16px">Name: ${state.profile.name || "Worker"} &nbsp;&nbsp; Signature: ___________ &nbsp;&nbsp; Date: ___________</p><p style="font-size:11px;color:#555">Generated by DutyFlow Pro</p></body></html>`;
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
-        a.download = `DutyFlowPro_Timesheet_${todayISO()}.html`;
-        a.click();
-        showToast("Timesheet HTML downloaded!", "emerald");
+        const paperHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Timesheet Paper</title><style>@page{size:A4 portrait;margin:10mm}body{font-family:Arial,sans-serif;padding:16px;color:#0f172a;background:#fff}table{width:100%;border-collapse:collapse}th,td{border:1px solid #334155;padding:5px;text-align:center;font-size:11px}th{background:#e2e8f0}.bar{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin:8px 0}.sig{display:flex;justify-content:space-between;margin-top:18px;font-size:12px;font-weight:700}@media print{.noprint{display:none}}</style></head><body><div class="noprint" style="text-align:right;margin-bottom:10px;"><button onclick="window.print()" style="padding:8px 14px;font-weight:700;cursor:pointer;">Print / Save as PDF</button></div><h2 style="text-align:center;margin:0 0 6px;">${document.getElementById("ts-head-company").textContent}</h2><div class="bar"><span>${document.getElementById("ts-head-month").textContent}</span><span>${document.getElementById("ts-head-dept").textContent}</span><span>${document.getElementById("ts-head-mobile").textContent}</span></div><table><thead><tr><th>SL NO</th><th>Date</th><th>Name</th><th>Time in</th><th>Time out</th><th>Total hour</th><th>Signature</th></tr></thead><tbody>${document.getElementById("ts-tbody").innerHTML}</tbody></table><div class="sig"><span>Name: ${state.profile.name || "Worker"}</span><span>Signature: _______________</span><span>Date: _______________</span></div><p style="font-size:10px;color:#64748b;text-align:center;margin-top:10px;">Generated by DutyFlow Pro</p></body></html>`;
+        const win = window.open("", "_blank");
+        if (win) {
+          win.document.open();
+          win.document.write(paperHtml);
+          win.document.close();
+          setTimeout(() => { try { win.focus(); win.print(); } catch {} }, 350);
+          showToast("Paper view ready for Print / Save as PDF!", "emerald");
+        } else {
+          window.print();
+        }
       });
 
       document.getElementById("btn-dl-ts-csv").addEventListener("click", () => {
-        const [start, end] = getTimesheetRange();
+        const [startISO, endISO] = getTimesheetRange();
+        if (!startISO || !endISO) return showToast("Invalid custom date range.", "rose");
         const rows = [
           ["Company", document.getElementById("ts-company").value || ""],
           ["Department", document.getElementById("ts-dept").value || ""],
           ["SL NO", "Date", "Name", "Time in", "Time out", "Total hour"]
         ];
         let sl = 1;
-        for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-          const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        eachDateUTC(startISO, endISO, (y, m, d) => {
+          const iso = isoFromYMD(y, m, d);
           const rec = state.dutiesByDate[iso];
           rows.push([sl++, iso, rec ? state.profile.name : "", rec?.inTime || "", rec?.outTime || "", rec ? (rec.status === "Off Day" ? "OFF" : (rec.hours || 0) + (rec.otHours || 0)) : ""]);
-        }
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n")], { type: "text/csv" }));
-        a.download = `DutyFlowPro_Timesheet_${todayISO()}.csv`;
-        a.click();
+        });
+        downloadBlob(rows.map(r => r.map(csvCell).join(",")).join("\n"), "text/csv", `DutyFlowPro_Timesheet_${todayISO()}.csv`);
         showToast("Timesheet CSV downloaded!", "emerald");
       });
 
       // Profile & Backup
       document.getElementById("btn-edit-profile").addEventListener("click", () => { populateSignup(); showScreen("screen-signup"); });
-      document.getElementById("prof-lang-switch").addEventListener("change", e => { state.profile.lang = e.target.value; saveState(); applyLanguage(state.profile.lang); renderAll(); });
-      document.getElementById("prof-voice-lang").addEventListener("change", e => { state.profile.voiceLang = e.target.value; saveState(); showToast("Voice language updated!", "emerald"); });
+      document.getElementById("prof-lang-switch").addEventListener("change", e => {
+        state.profile.lang = e.target.value;
+        saveState();
+        applyLanguage(state.profile.lang);
+        renderAll();
+      });
+      document.getElementById("prof-voice-lang").addEventListener("change", e => {
+        state.profile.voiceLang = e.target.value;
+        saveState();
+        showToast("Voice language updated!", "emerald");
+      });
       document.getElementById("btn-save-company").addEventListener("click", () => {
         state.profile.companyName = document.getElementById("prof-company").value.trim();
         state.profile.jobTitle = document.getElementById("prof-title").value.trim();
@@ -2171,21 +2202,15 @@
       });
 
       document.getElementById("btn-export-json").addEventListener("click", () => {
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
-        a.download = `DutyFlowPro_${state.accountId || "Backup"}_${todayISO()}.json`;
-        a.click();
+        downloadBlob(JSON.stringify(state, null, 2), "application/json", `DutyFlowPro_${state.accountId || "Backup"}_${todayISO()}.json`);
         showToast("JSON exported!", "emerald");
       });
       document.getElementById("btn-export-csv").addEventListener("click", () => {
-        const rows = [["Type", "Date", "Category/Status", "AmountWork", "AmountHome"]];
-        Object.values(state.dutiesByDate).forEach(d => rows.push(["Duty", d.date, d.status, calcDutyGross(d).toFixed(2), ""]));
-        state.expenses.forEach(e => rows.push(["Expense", e.date, e.category, e.amount, ""]));
-        state.remittances.forEach(r => rows.push(["MainSavings", r.date, "SentHome", ((r.homeAmount || 0) / (r.lockedRate || 1)).toFixed(2), r.homeAmount]));
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv" }));
-        a.download = `DutyFlowPro_${todayISO()}.csv`;
-        a.click();
+        const rows = [["Type", "Date", "Category/Status", "AmountWork", "AmountHome", "FeeWork", "Note"]];
+        Object.values(state.dutiesByDate).forEach(d => rows.push(["Duty", d.date, d.status, calcDutyGross(d).toFixed(2), "", "", d.note || ""]));
+        state.expenses.forEach(e => rows.push(["Expense", e.date, e.category, e.amount, "", "", e.note || ""]));
+        state.remittances.forEach(r => rows.push(["MainSavings", r.date, "SentHome", ((r.homeAmount || 0) / (r.lockedRate || 1)).toFixed(2), r.homeAmount, r.feeWork || 0, r.note || ""]));
+        downloadBlob(rows.map(r => r.map(csvCell).join(",")).join("\n"), "text/csv", `DutyFlowPro_${todayISO()}.csv`);
         showToast("CSV exported!", "emerald");
       });
 
@@ -2195,14 +2220,20 @@
         reader.onload = () => {
           try {
             const inc = JSON.parse(reader.result);
-            state.dutiesByDate = { ...state.dutiesByDate, ...(inc.dutiesByDate || {}) };
-            const mergeById = (a, b) => {
-              const m = new Map((a || []).map(x => [x.id, x]));
-              (b || []).forEach(x => { if (x?.id) m.set(x.id, x); });
-              return Array.from(m.values());
-            };
-            state.expenses = mergeById(state.expenses, inc.expenses);
-            state.remittances = mergeById(state.remittances, inc.remittances);
+            if (inc && typeof inc === "object") {
+              if (inc.dutiesByDate && typeof inc.dutiesByDate === "object" && !Array.isArray(inc.dutiesByDate)) {
+                state.dutiesByDate = { ...state.dutiesByDate, ...inc.dutiesByDate };
+              }
+              const mergeById = (a, b) => {
+                const base = Array.isArray(a) ? a : [];
+                const extra = Array.isArray(b) ? b : [];
+                const m = new Map(base.filter(x => x && x.id).map(x => [x.id, x]));
+                extra.forEach(x => { if (x && x.id) m.set(x.id, x); });
+                return Array.from(m.values());
+              };
+              state.expenses = mergeById(state.expenses, inc.expenses);
+              state.remittances = mergeById(state.remittances, inc.remittances);
+            }
             if (!state.signedUp && inc.profile) {
               state.signedUp = true;
               state.accountId = inc.accountId || state.accountId;
@@ -2210,9 +2241,11 @@
               state.profile = { ...state.profile, ...inc.profile };
             }
             saveState();
+            document.getElementById("remit-rate").value = state.profile.fxRate;
             applyLanguage(state.profile.lang);
             showScreen("screen-app");
             switchTab("board", false);
+            renderAll();
             showToast("Backup merged!", "emerald");
           } catch {
             showToast("Invalid JSON backup.", "rose");
@@ -2227,15 +2260,78 @@
         openConfirm("Reset Data", "Erase local data and start fresh?", () => {
           localStorage.removeItem(STORAGE_KEY);
           state = JSON.parse(JSON.stringify(defaultState));
+          document.getElementById("remit-rate").value = state.profile.fxRate;
           populateSignup();
           showScreen("screen-signup");
           showToast("Reset complete.", "cyan");
         }, "Reset");
       });
 
+      const fxLockEl = document.getElementById("su-fx-manual");
+      if (fxLockEl) {
+        fxLockEl.addEventListener("change", e => {
+          fxManualLocked = Boolean(e.target.checked);
+          if (!fxManualLocked) updateFxHelper(true);
+        });
+      }
+      document.getElementById("su-fx-rate").addEventListener("input", () => {
+        fxManualLocked = true;
+        if (fxLockEl) fxLockEl.checked = true;
+      });
+      const autoHrsBtn = document.getElementById("btn-auto-hrs");
+      if (autoHrsBtn) {
+        autoHrsBtn.addEventListener("click", () => {
+          const hrs = calcHoursFromTimes(document.getElementById("duty-in").value, document.getElementById("duty-out").value);
+          if (hrs !== null) {
+            document.getElementById("duty-hours").value = hrs;
+            updateDutyPreview();
+            showToast(`Auto-calculated: ${hrs}h`, "emerald");
+          }
+        });
+      }
+
+      document.getElementById("fx-pill").style.cursor = "pointer";
+      document.getElementById("fx-pill").addEventListener("click", () => {
+        document.getElementById("quick-fx-input").value = state.profile.fxRate;
+        document.getElementById("modal-fx").classList.add("open");
+      });
+      document.getElementById("btn-close-fx").addEventListener("click", () => document.getElementById("modal-fx").classList.remove("open"));
+      document.getElementById("btn-save-quick-fx").addEventListener("click", () => {
+        const val = parseFloat(document.getElementById("quick-fx-input").value);
+        if (isNaN(val) || val <= 0) return showToast("Enter a valid rate.", "rose");
+        state.profile.fxRate = val;
+        fxManualLocked = true;
+        if (fxLockEl) fxLockEl.checked = true;
+        document.getElementById("remit-rate").value = val;
+        saveState();
+        renderAll();
+        document.getElementById("modal-fx").classList.remove("open");
+        showToast(`Rate locked: 1 ${state.profile.workCurrency} = ${val} ${state.profile.homeCurrency}`, "emerald");
+      });
+
+      // Close modals on backdrop click or Escape key (except credentials modal)
+      document.querySelectorAll(".modal-backdrop").forEach(modal => {
+        modal.addEventListener("click", ev => {
+          if (ev.target === modal && modal.id !== "modal-creds") {
+            modal.classList.remove("open");
+          }
+        });
+      });
+      document.addEventListener("keydown", ev => {
+        if (ev.key === "Escape") {
+          const openModal = document.querySelector(".modal-backdrop.open");
+          if (openModal && openModal.id !== "modal-creds") {
+            openModal.classList.remove("open");
+          }
+        }
+      });
+
       // Boot + 1.8s rAF Splash
-      populateSignup();
-      updateVoiceStatus("Ready");
+      try { populateSignup(); } catch (err) { console.error("populateSignup error:", err); }
+      try { updateVoiceStatus("Ready"); } catch (err) {}
+      if (state.signedUp) {
+        try { renderAll(); } catch (err) {}
+      }
       (function runSplash() {
         const overlay = document.getElementById("screen-loading");
         const fill = document.getElementById("loading-bar-fill");
